@@ -12,7 +12,7 @@
      - 화면 표시용: portal.html 안의 ARETE_PRIVATE (강사 전용 화면에만 존재)
    ========================================================================== */
 window.ARETE_CONFIG = {
-  SCRIPT_URL: "",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbymxArXROcPFG16OTLf3cjNG5sdYg1Hs7gJo2EHmK4rtMIL7F8H6K_s1Ci5ryhAukw9/exec",
   CONFIRM_BASE_URL: "https://happynam0830-wq.github.io/Arete-lab--platform/confirm.html",
   DOCS_URL: "",
 
