@@ -13,6 +13,8 @@
   var hoursHint = $("#hoursHint");
   var note = $("#note");
   var timeUnknown = $("#timeUnknown");
+  var headcountUnknown = $("#headcountUnknown");
+  var headcountEl = $("#headcount");
   var dateEl = $("#date");
   var startEl = $("#startTime");
   var endEl = $("#endTime");
@@ -50,6 +52,17 @@
   });
   dateEl.addEventListener("input", function () { A.clearError(dateEl); });
 
+  /* ---------- 인원 미정 ---------- */
+  if (headcountUnknown) {
+    headcountUnknown.addEventListener("change", function () {
+      headcountEl.disabled = headcountUnknown.checked;
+      if (headcountUnknown.checked) {
+        headcountEl.value = "";
+        A.clearError(headcountEl);
+      }
+    });
+  }
+
   /* ---------- 글자 수 ---------- */
   note.addEventListener("input", function () {
     $("#noteCount").textContent = note.value.length;
@@ -67,7 +80,7 @@
   });
 
   /* ---------- 입력 시 오류 지우기 ---------- */
-  ["org", "manager", "phone", "email", "topic", "headcount", "consent"].forEach(function (id) {
+  ["org", "manager", "phone", "email", "topic", "audience", "headcount", "budget", "channel", "consent"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("input", function () { A.clearError(el); });
@@ -79,6 +92,7 @@
     var ok = true;
     var org = $("#org"), manager = $("#manager"), phone = $("#phone"),
         email = $("#email"), topic = $("#topic"), headcount = $("#headcount"),
+        audience = $("#audience"), budget = $("#budget"), channel = $("#channel"),
         consent = $("#consent");
 
     if (org.value.trim().length < 2) { A.setError(org, "기관·회사명을 입력해 주세요."); ok = false; }
@@ -95,6 +109,17 @@
     }
     if (headcount.value && (Number(headcount.value) < 1 || Number(headcount.value) > 5000)) {
       A.setError(headcount, "인원은 1~5000명 사이로 입력해 주세요."); ok = false;
+    } else if (!headcount.value && !(headcountUnknown && headcountUnknown.checked)) {
+      A.setError(headcount, "교육 인원을 입력하거나 ‘인원 미정’을 체크해 주세요."); ok = false;
+    }
+    if (!audience.value) {
+      A.setError(audience, "교육 대상을 선택해 주세요. 정해지지 않았다면 ‘미정’을 선택하시면 됩니다."); ok = false;
+    }
+    if (!budget.value) {
+      A.setError(budget, "예산 범위를 선택해 주세요."); ok = false;
+    }
+    if (!channel.value) {
+      A.setError(channel, "알게 된 경로를 선택해 주세요."); ok = false;
     }
     if (!timeUnknown.checked) {
       if (dateEl.value && dateEl.value < A.todayISO()) {
@@ -132,11 +157,12 @@
       scheduleUnknown: timeUnknown.checked,
       hours: hours,
       topic: topic.value.trim(),
-      audience: $("#audience").value,
-      headcount: headcount.value ? Number(headcount.value) : null,
+      audience: audience.value,
+      headcount: (headcountUnknown && headcountUnknown.checked) ? null : (headcount.value ? Number(headcount.value) : null),
+      headcountUnknown: !!(headcountUnknown && headcountUnknown.checked),
       place: $("#place").value.trim(),
-      budget: $("#budget").value,
-      channel: $("#channel").value,
+      budget: budget.value,
+      channel: channel.value,
       note: note.value.trim(),
       consent: true
     };
@@ -168,7 +194,7 @@
       ["교육 주제", p.topic],
       ["희망 일정", p.scheduleUnknown ? "미정" :
         ((p.date ? A.fmtDateKR(p.date) : "") + (p.startTime ? " " + p.startTime + (p.endTime ? "~" + p.endTime : "") : "") || "-")],
-      ["교육 대상", (p.audience || "-") + (p.headcount ? " · " + p.headcount + "명" : "")],
+      ["교육 대상", (p.audience || "미정") + " · " + (p.headcount ? p.headcount + "명" : "인원 미정")],
       ["예산", p.budget || "-"]
     ];
     $("#doneSummary").innerHTML = rows.map(function (r) {

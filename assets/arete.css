@@ -208,6 +208,12 @@ input[aria-invalid="true"]:focus,textarea[aria-invalid="true"]:focus{
 .check-card input:checked ~ .box svg{ opacity:1; transform:scale(1); }
 .check-card:has(input:checked){ border-color:var(--green); background:var(--green-tint); color:var(--green-deep); font-weight:700; }
 .check-card input:focus-visible ~ .box{ box-shadow:0 0 0 3px rgba(44,90,76,.18); }
+.check-card.compact{
+  min-height:34px; padding:6px 11px; font-size:12.5px; gap:8px;
+  align-self:flex-start; border-radius:9px;
+}
+.check-card.compact .box{ width:16px; height:16px; border-radius:4px; }
+.check-card.compact .box svg{ width:10px; height:10px; }
 
 .radio-row{ display:flex; flex-wrap:wrap; gap:8px; }
 .radio-pill{
