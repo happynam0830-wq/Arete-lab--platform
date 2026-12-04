@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>강의 준비 사전 확인 | 아레테 성장연구소</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1e4137">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="assets/arete.css">
+</head>
+<body>
+
+<header class="site-head confirm-head">
+  <div class="inner">
+    <a class="brand" href="#top" aria-label="아레테 성장연구소">
+      <img src="assets/img/logo_horizontal.png" alt="아레테 성장연구소">
+    </a>
+    <div class="head-note">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.6"/></svg>
+      <span>링크를 받은 담당자만 열람해 주세요</span>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= 유효하지 않은 링크 ================= -->
+  <section id="invalidPanel" hidden>
+    <div class="wrap">
+      <div class="card invalid-panel">
+        <div class="done-mark" style="background:#fdf4e8;color:#7a5720">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A1.5 1.5 0 0 0 3.7 19.8h16.6a1.5 1.5 0 0 0 1.3-2.3L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h1>링크 정보를 확인할 수 없습니다</h1>
+        <p>강사가 보내드린 링크로 다시 접속해 주세요.<br>
+          링크가 잘렸거나 오래된 경우, 남혜지 강사(<a href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a>)에게
+          새 링크를 요청해 주시면 바로 보내드리겠습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 강의 정보 + 확인서 ================= -->
+  <div id="confirmRoot" hidden>
+    <section class="lecture-hero">
+      <div class="wrap inner">
+        <div class="brand-line">
+          <img src="assets/img/logo_horizontal_white.png" alt="아레테 성장연구소">
+          <span class="sep"></span>
+          <span>Lecture Preparation</span>
+        </div>
+        <p class="kicker">교담자 사전 확인 요청</p>
+        <h1 id="lectureTitle">강의 준비 사전 확인</h1>
+        <p class="org" id="lectureOrg"></p>
+        <dl class="lecture-meta">
+          <div class="cell"><dt>일시</dt><dd id="metaDate">-</dd></div>
+          <div class="cell"><dt>장소</dt><dd id="metaPlace">-</dd></div>
+          <div class="cell"><dt>담당</dt><dd id="metaManager">-</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="confirm-body">
+      <div class="wrap">
+        <div class="form-layout">
+          <div>
+            <div class="confirm-intro">
+              <p class="lead">
+                안녕하세요, <b id="introOrg">귀 기관</b> 담당자님.<br>
+                <b id="introCourse">해당 과정</b> 준비를 위해 강의장 정보와 현장 준비 사항을 확인하고 있습니다.
+                아래 내용을 확인해 주시면 강의 준비에 그대로 반영하겠습니다.
+              </p>
+              <div class="notice info">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 11v5.5m0-9h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span>모르시는 항목은 비워 두셔도 됩니다. 제출하신 내용은 <b>강사에게만</b> 전달되며, 이 페이지는 다른 강의의 내용을 열람하지 않습니다.</span>
+              </div>
+            </div>
+
+            <form id="confirmForm" class="card form-card" novalidate>
+              <div class="demo-strip" id="demoStrip" role="note">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A1.5 1.5 0 0 0 3.7 19.8h16.6a1.5 1.5 0 0 0 1.3-2.3L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span><b>미리보기 모드</b> — 서버가 연결되기 전이라 실제 제출은 되지 않습니다. 화면과 입력 흐름만 확인해 주세요.</span>
+              </div>
+
+              <!-- 01 강의장 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">01</span>
+                  <div><h2>강의장 정보</h2><p>강사가 도착할 곳과 주차 안내를 알려 주세요.</p></div>
+                </div>
+                <div class="field-grid">
+                  <div class="field col-2">
+                    <label for="address">강의장 주소 <span class="req">*</span></label>
+                    <input type="text" id="address" name="address" placeholder="예: 서울시 강남구 테헤란로 123 (○○빌딩)" maxlength="160" autocomplete="off">
+                    <p class="err" id="addressErr" role="alert"></p>
+                  </div>
+                  <div class="field">
+                    <label for="room">건물명 · 층 · 호수</label>
+                    <input type="text" id="room" name="room" placeholder="예: 본관 3층 대강당" maxlength="80">
+                  </div>
+                  <div class="field">
+                    <label>주차 지원</label>
+                    <div class="radio-row" role="radiogroup" aria-label="주차 지원 여부">
+                      <label class="radio-pill"><input type="radio" name="parking" value="지원됨"><span class="dot"></span>지원됨</label>
+                      <label class="radio-pill"><input type="radio" name="parking" value="불가"><span class="dot"></span>불가</label>
+                      <label class="radio-pill"><input type="radio" name="parking" value="확인 필요" checked><span class="dot"></span>확인 필요</label>
+                    </div>
+                  </div>
+                  <div class="field col-2">
+                    <label for="parkingNote">주차 안내</label>
+                    <input type="text" id="parkingNote" name="parkingNote" placeholder="예: 지하 2층 방문자 주차, 출차 시 담당자 확인 필요" maxlength="120">
+                    <p class="help">주차 지원이 어렵다면 가까운 공영주차장도 함께 알려 주세요.</p>
+                  </div>
+                  <div class="field col-2">
+                    <label for="accessNote">출입 안내</label>
+                    <input type="text" id="accessNote" name="accessNote" placeholder="예: 1층 안내데스크에서 방문증 발급 후 3층으로 오시면 됩니다" maxlength="160">
+                  </div>
+                </div>
+              </section>
+
+              <!-- 02 장비 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">02</span>
+                  <div><h2>현장 장비</h2><p>사용 가능한 장비를 모두 선택해 주세요. 없는 항목은 강사가 준비합니다.</p></div>
+                </div>
+                <div class="check-grid" id="equipGrid">
+                  <label class="check-card"><input type="checkbox" name="equip" value="빔프로젝터"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>빔프로젝터</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="대형 모니터·TV"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>대형 모니터·TV</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="HDMI 케이블"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>HDMI 케이블</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="USB-C 연결"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>USB-C 연결</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="무선 마이크"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>무선 마이크</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="유선 마이크"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>유선 마이크</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="스피커·음향"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>스피커·음향</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="화이트보드·플립차트"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>화이트보드·플립차트</label>
+                  <label class="check-card"><input type="checkbox" name="equip" value="포인터·리모컨"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>포인터·리모컨</label>
+                </div>
+                <div class="field" style="margin-top:12px">
+                  <label for="equipEtc">기타 장비</label>
+                  <input type="text" id="equipEtc" name="equipEtc" placeholder="예: 노트북 연결 케이블만 있으면 됩니다" maxlength="120">
+                </div>
+              </section>
+
+              <!-- 03 운영 물품 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">03</span>
+                  <div><h2>운영 물품</h2><p>기관에서 준비해 주실 수 있는 항목을 선택해 주세요. 없으면 비워 두셔도 됩니다.</p></div>
+                </div>
+                <div class="check-grid">
+                  <label class="check-card"><input type="checkbox" name="supply" value="현수막·배너"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>현수막·배너</label>
+                  <label class="check-card"><input type="checkbox" name="supply" value="교재 인쇄"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>교재 인쇄</label>
+                  <label class="check-card"><input type="checkbox" name="supply" value="명패"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>명패</label>
+                  <label class="check-card"><input type="checkbox" name="supply" value="필기구·메모지"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>필기구·메모지</label>
+                  <label class="check-card"><input type="checkbox" name="supply" value="생수·다과"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>생수·다과</label>
+                  <label class="check-card"><input type="checkbox" name="supply" value="사인판·포토월"><span class="box"><svg viewBox="0 0 12 10" fill="none"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>사인판·포토월</label>
+                </div>
+              </section>
+
+              <!-- 04 좌석 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">04</span>
+                  <div><h2>좌석 배치</h2><p>활동 방식에 맞춰 배치를 정합니다. 현장 사정에 맞게 선택해 주세요.</p></div>
+                </div>
+                <div class="radio-row" role="radiogroup" aria-label="좌석 배치">
+                  <label class="radio-pill"><input type="radio" name="layout" value="강의식(극장식)" checked><span class="dot"></span>강의식(극장식)</label>
+                  <label class="radio-pill"><input type="radio" name="layout" value="조별(섬식)"><span class="dot"></span>조별(섬식)</label>
+                  <label class="radio-pill"><input type="radio" name="layout" value="ㄷ자·U자"><span class="dot"></span>ㄷ자·U자</label>
+                  <label class="radio-pill"><input type="radio" name="layout" value="스쿨형(책상형)"><span class="dot"></span>스쿨형(책상형)</label>
+                  <label class="radio-pill"><input type="radio" name="layout" value="미정"><span class="dot"></span>미정</label>
+                </div>
+                <div class="field" style="margin-top:14px">
+                  <label for="layoutNote">배치 관련 요청</label>
+                  <input type="text" id="layoutNote" name="layoutNote" placeholder="예: 6개 조로 나눠 주세요 / 통로를 넓게 부탁드립니다" maxlength="120">
+                </div>
+              </section>
+
+              <!-- 05 담당자 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">05</span>
+                  <div><h2>현장 담당자</h2><p>강의 당일 연락 가능한 분을 적어 주세요.</p></div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="onsiteName">현장 담당자 성함 <span class="req">*</span></label>
+                    <input type="text" id="onsiteName" name="onsiteName" placeholder="예: 이준호 대리" maxlength="40" autocomplete="off">
+                    <p class="err" id="onsiteNameErr" role="alert"></p>
+                  </div>
+                  <div class="field">
+                    <label for="onsitePhone">연락처 <span class="req">*</span></label>
+                    <input type="tel" id="onsitePhone" name="onsitePhone" placeholder="010-0000-0000" maxlength="20" autocomplete="off">
+                    <p class="err" id="onsitePhoneErr" role="alert"></p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 06 특이사항 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">06</span>
+                  <div><h2>기타 특이사항</h2><p>출입 절차, 촬영 여부, 휴식 시간 등 미리 알려 주시면 좋은 내용입니다.</p></div>
+                </div>
+                <div class="field">
+                  <textarea id="memo" name="memo" maxlength="800" rows="4" placeholder="예: 09:00부터 입장 가능, 중간 15분 휴식, 교육 중 사진 촬영 예정"></textarea>
+                  <p class="char-msg"><span id="memoCount">0</span> / 800자</p>
+                </div>
+
+                <div class="consent">
+                  <input type="checkbox" id="consent" name="consent">
+                  <label for="consent">위 내용을 확인했으며, 강의 준비를 위해 입력한 정보가 <b>강사에게 전달</b>되는 것에 동의합니다.</label>
+                </div>
+                <p class="err" id="consentErr" role="alert"></p>
+
+                <div class="submit-row">
+                  <p class="note">제출 후에도 변경 사항이 있으면 같은 링크에서 다시 제출해 주세요. 이전 제출 기록은 그대로 보관됩니다.</p>
+                  <button type="submit" class="btn btn-primary" id="submitBtn">
+                    확인 내용 제출
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </section>
+            </form>
+          </div>
+
+          <aside class="side">
+            <div class="card side-card tip-card">
+              <h4>왜 여쭤보나요?</h4>
+              <p>현장마다 강의장 환경이 달라, 당일 준비가 늦어지지 않도록 미리 확인합니다. 빔·마이크·좌석 배치만 확인되어도 강의 시작이 훨씬 매끄러워집니다.</p>
+            </div>
+            <div class="card side-card">
+              <h3>제출 후 진행</h3>
+              <ol class="steps">
+                <li><div><b>내용 확인</b>강사가 제출 내용을 확인합니다.</div></li>
+                <li><div><b>준비 반영</b>장비·교재·좌석 계획에 반영합니다.</div></li>
+                <li><div><b>필요 시 연락</b>확인이 필요한 부분만 따로 연락드립니다.</div></li>
+              </ol>
+            </div>
+            <div class="card side-card">
+              <h3>문의</h3>
+              <div class="contact-line">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m3.8 6.6 8.2 6 8.2-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <a href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a>
+              </div>
+              <p class="small muted" style="margin:12px 0 0">이 링크는 강의 준비를 위한 것입니다. 외부에 공개하지 말아 주세요.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 제출 완료 ================= -->
+  <section class="done-wrap" id="doneSection" hidden>
+    <div class="wrap">
+      <div class="done-panel">
+        <div class="done-mark">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.8 4.3 4.2L19 6.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2 id="doneTitle">확인 내용이 전달되었습니다</h2>
+        <p class="sub" id="doneSub">강사가 내용을 확인한 뒤, 필요한 부분만 따로 연락드리겠습니다.<br>수고해 주셔서 감사합니다.</p>
+
+        <div class="demo-strip" id="doneDemo" role="note" style="margin-top:22px;text-align:left">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A1.5 1.5 0 0 0 3.7 19.8h16.6a1.5 1.5 0 0 0 1.3-2.3L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span><b>미리보기 모드</b> — 실제 제출은 되지 않았습니다. 아래는 서버로 보내질 내용입니다.</span>
+        </div>
+
+        <dl class="done-summary" id="doneSummary"></dl>
+        <details id="payloadDetails" hidden style="margin-top:12px;text-align:left">
+          <summary class="small muted" style="cursor:pointer">전송 데이터 보기</summary>
+          <pre class="payload" id="payloadPre"></pre>
+        </details>
+
+        <div class="done-actions">
+          <button type="button" class="btn btn-ghost" id="editBtn">수정해서 다시 제출</button>
+          <a class="btn btn-quiet" href="mailto:contact@aretelab.co.kr">강사에게 메일</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap inner">
+    <div class="who">
+      <img class="mark" src="assets/img/logo_horizontal.png" alt="아레테 성장연구소">
+      <b>아레테 성장연구소</b> · 대표 남혜지 · 사업자등록번호 105-40-08152<br>
+      경기도 수원시 팔달구 인계로124번길 19, 6-11-03 · <a href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a>
+    </div>
+    <div class="meta">
+      강의 준비 사전 확인 페이지입니다.<br>
+      입력하신 정보는 해당 강의 준비 목적으로만 사용됩니다.<br>
+      © 2026 Arete Growth lab.
+    </div>
+  </div>
+</footer>
+
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/app-confirm.js"></script>
+</body>
+</html>

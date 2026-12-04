@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>교육 문의 | 아레테 성장연구소</title>
+<meta name="description" content="기업·공공기관 대상 언어스타일링·커뮤니케이션 교육 문의. 아레테 성장연구소 남혜지 강사가 내용을 확인하고 직접 회신드립니다.">
+<meta name="theme-color" content="#1e4137">
+<meta property="og:type" content="website">
+<meta property="og:title" content="교육 문의 | 아레테 성장연구소">
+<meta property="og:description" content="조직의 언어를 바꾸는 교육을 함께 준비합니다. 기업·공공기관 교육 문의.">
+<meta property="og:image" content="https://happynam0830-wq.github.io/Arete-lab--platform/assets/img/logo_stack.png">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="assets/arete.css">
+</head>
+<body id="top">
+<a class="skip-link" href="#inquiryForm">문의 작성으로 바로가기</a>
+
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="#top" aria-label="아레테 성장연구소">
+      <img src="assets/img/logo_horizontal.png" alt="아레테 성장연구소 Arete Growth lab">
+    </a>
+    <span class="head-tag">교육 문의</span>
+    <div class="head-right">
+      <a class="head-link" href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 히어로 ================= -->
+  <section class="hero inquiry-hero">
+    <div class="wrap">
+      <div class="hero-inner">
+        <div class="fade-up">
+          <p class="eyebrow">Corporate Training Inquiry</p>
+          <h1>조직의 말이 바뀌면,<br><span class="soft">일하는 방식</span>이 바뀝니다.</h1>
+          <p class="lede">
+            아레테 성장연구소는 기업·공공기관의 <b>언어스타일링</b>과 <b>커뮤니케이션</b> 교육을 설계합니다.
+            아래에 문의를 남겨 주시면 내용을 확인한 뒤 담당자님께 직접 회신드립니다.
+          </p>
+          <ul class="hero-facts">
+            <li>기업·공공기관 출강</li>
+            <li>1일 특강부터 장기 과정까지</li>
+            <li>교안·활동지 활용</li>
+            <li>전국 출강</li>
+          </ul>
+        </div>
+        <figure class="hero-quote fade-up d1">
+          “본질을 꿰우는 교육으로,<br>개인과 조직의 탁월한 성장을 돕습니다.”
+          <b>남혜지 · 아레테 성장연구소</b>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 문의 폼 ================= -->
+  <div class="wrap">
+    <div class="form-layout" id="formLayout">
+      <div>
+        <form id="inquiryForm" class="card form-card fade-up d1" novalidate autocomplete="on">
+          <div class="form-head">
+            <h2>문의 내용을 알려주세요</h2>
+            <p>표시된 항목(<span class="req">*</span>)만 채우셔도 확인 후 회신드립니다. 일정이 정해지지 않았어도 괜찮습니다.</p>
+          </div>
+
+          <div class="demo-strip" id="demoStrip" role="note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A1.5 1.5 0 0 0 3.7 19.8h16.6a1.5 1.5 0 0 0 1.3-2.3L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <span><b>미리보기 모드</b> — 아직 서버(Apps Script)가 연결되지 않아 실제 전송과 메일 발송은 되지 않습니다. 입력·검증·화면 흐름은 그대로 확인하실 수 있습니다.</span>
+          </div>
+
+          <!-- 01 기관 정보 -->
+          <section class="fieldset">
+            <div class="fieldset-head">
+              <span class="num">01</span>
+              <div>
+                <h2>기관 정보</h2>
+                <p>회신드릴 담당자님의 정보를 적어 주세요.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field col-2">
+                <label for="org">기관·회사명 <span class="req">*</span></label>
+                <input type="text" id="org" name="org" autocomplete="organization" placeholder="예: 아레테 주식회사" maxlength="80">
+                <p class="err" id="orgErr" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="manager">담당자 성함 <span class="req">*</span></label>
+                <input type="text" id="manager" name="manager" autocomplete="name" placeholder="예: 김서연" maxlength="40">
+                <p class="err" id="managerErr" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="phone">연락처 <span class="req">*</span></label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="010-0000-0000" maxlength="20">
+                <p class="err" id="phoneErr" role="alert"></p>
+              </div>
+              <div class="field col-2">
+                <label for="email">이메일 <span class="req">*</span></label>
+                <input type="email" id="email" name="email" autocomplete="email" placeholder="name@company.co.kr" maxlength="80">
+                <p class="err" id="emailErr" role="alert"></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 02 교육 일정 -->
+          <section class="fieldset">
+            <div class="fieldset-head">
+              <span class="num">02</span>
+              <div>
+                <h2>희망 일정과 장소</h2>
+                <p>정해지지 않았다면 비워 두시거나 ‘일정 미정’을 선택해 주세요.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="date">희망 날짜</label>
+                <input type="date" id="date" name="date">
+                <p class="err" id="dateErr" role="alert"></p>
+              </div>
+              <div class="field">
+                <label>희망 시간</label>
+                <div class="inline-2">
+                  <input type="time" id="startTime" name="startTime" aria-label="시작 시간">
+                  <input type="time" id="endTime" name="endTime" aria-label="종료 시간">
+                </div>
+                <p class="err" id="timeErr" role="alert"></p>
+              </div>
+              <div class="field col-2">
+                <label class="check-card" style="max-width:220px">
+                  <input type="checkbox" id="timeUnknown" name="timeUnknown">
+                  <span class="box"><svg viewBox="0 0 12 10" fill="none" aria-hidden="true"><path d="M1 5.2 4.4 8.6 11 1.4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  일정·시간 미정
+                </label>
+                <p class="help" id="hoursHint"></p>
+              </div>
+              <div class="field col-2">
+                <label for="place">교육 장소</label>
+                <input type="text" id="place" name="place" placeholder="예: 서울 강남구 ○○빌딩 3층 대강당 (미정이어도 괜찮습니다)" maxlength="120">
+                <p class="help">주소를 아시면 함께 적어 주세요. 강의장 상세 정보는 확정 후 별도 확인서로 다시 여쭙습니다.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 03 교육 내용 -->
+          <section class="fieldset">
+            <div class="fieldset-head">
+              <span class="num">03</span>
+              <div>
+                <h2>교육 내용</h2>
+                <p>듣고 싶은 주제와 대상 규모를 알려 주세요. 제안이 필요한 경우 함께 정리해 드립니다.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field col-2">
+                <label for="topic">교육 주제·과정명 <span class="req">*</span></label>
+                <input type="text" id="topic" name="topic" placeholder="예: 신입사원 비즈니스 커뮤니케이션 / 리더의 언어" maxlength="100">
+                <p class="err" id="topicErr" role="alert"></p>
+              </div>
+              <div class="field">
+                <label for="audience">교육 대상</label>
+                <select id="audience" name="audience">
+                  <option value="">선택해 주세요</option>
+                  <option>신입사원</option>
+                  <option>경력·실무자</option>
+                  <option>관리자·팀장</option>
+                  <option>임원</option>
+                  <option>전 임직원</option>
+                  <option>영업·고객 접점</option>
+                  <option>기타</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="headcount">교육 인원</label>
+                <input type="number" id="headcount" name="headcount" min="1" max="5000" step="1" placeholder="예: 25">
+                <p class="err" id="headcountErr" role="alert"></p>
+              </div>
+              <div class="field col-2">
+                <label for="note">기타 요청사항</label>
+                <textarea id="note" name="note" maxlength="800" rows="4" placeholder="교육 배경, 꼭 다뤄야 할 내용, 현장 상황 등을 자유롭게 적어 주세요."></textarea>
+                <p class="char-msg"><span id="noteCount">0</span> / 800자</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 04 예산·경로 -->
+          <section class="fieldset">
+            <div class="fieldset-head">
+              <span class="num">04</span>
+              <div>
+                <h2>예산과 문의 경로</h2>
+                <p>예산은 협의 가능합니다. 대략적인 범위만 알려 주셔도 됩니다.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="budget">예산 범위</label>
+                <select id="budget" name="budget">
+                  <option value="">선택해 주세요</option>
+                  <option>미정 · 협의</option>
+                  <option>100만 원 이하</option>
+                  <option>100~200만 원</option>
+                  <option>200~300만 원</option>
+                  <option>300~500만 원</option>
+                  <option>500만 원 이상</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="channel">알게 된 경로</label>
+                <select id="channel" name="channel">
+                  <option value="">선택 안 함</option>
+                  <option>블로그</option>
+                  <option>인스타그램</option>
+                  <option>지인·소개</option>
+                  <option>기존 거래처</option>
+                  <option>검색</option>
+                  <option>기타</option>
+                </select>
+              </div>
+            </div>
+
+            <input type="text" id="website" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="consent">
+              <input type="checkbox" id="consent" name="consent">
+              <label for="consent">
+                문의 검토와 회신을 위해 <b>기관명·담당자 성함·연락처·이메일</b>을 수집·이용하는 데 동의합니다.
+                수집한 정보는 문의 처리 목적으로만 사용하며, 처리 완료 후 지체 없이 파기합니다.
+                <a href="#privacy" id="privacyOpen">자세히 보기</a>
+              </label>
+            </div>
+            <p class="err" id="consentErr" role="alert"></p>
+
+            <div class="submit-row">
+              <p class="note">보내기 전에 입력하신 내용을 한 번 더 확인해 주세요. 확인 후 담당자님께 직접 회신드립니다.</p>
+              <button type="submit" class="btn btn-primary" id="submitBtn">
+                문의 보내기
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </section>
+        </form>
+      </div>
+
+      <!-- 사이드 -->
+      <aside class="side">
+        <div class="card side-card">
+          <h3>진행 절차</h3>
+          <ol class="steps">
+            <li><div><b>문의 접수</b>남겨주신 내용을 확인합니다.</div></li>
+            <li><div><b>내용 확인 · 회신</b>일정·대상·예산을 함께 조율합니다.</div></li>
+            <li><div><b>제안 · 견적</b>과정안과 견적서를 보내드립니다.</div></li>
+            <li><div><b>확정 · 준비</b>강의장 확인서로 현장 준비를 마칩니다.</div></li>
+          </ol>
+        </div>
+
+        <div class="card side-card">
+          <h3>바로 연락</h3>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="m3.8 6.6 8.2 6 8.2-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <a href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a>
+          </div>
+          <div class="contact-line">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <a href="https://blog.naver.com/langs_lab" target="_blank" rel="noopener noreferrer">블로그 · 언어스타일리스트 남혜지</a>
+          </div>
+          <p class="small muted" style="margin:12px 0 0">메일로 문의하실 때는 기관명·일정·대상 인원을 함께 적어 주시면 더 빠르게 안내드릴 수 있습니다.</p>
+        </div>
+
+        <div class="card side-card">
+          <h3>이런 교육을 합니다</h3>
+          <div class="summary-chips">
+            <span class="chip">언어스타일링</span>
+            <span class="chip">비즈니스 커뮤니케이션</span>
+            <span class="chip">리더십·팔로워십</span>
+            <span class="chip">설득과 발표</span>
+            <span class="chip">신입사원 온보딩</span>
+            <span class="chip">팀빌딩</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ================= 접수 완료 ================= -->
+  <section class="done-wrap" id="doneSection" hidden>
+    <div class="wrap">
+      <div class="done-panel">
+        <div class="done-mark">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.8 4.3 4.2L19 6.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h2 id="doneTitle">문의가 접수되었습니다</h2>
+        <p class="sub" id="doneSub">남겨주신 내용을 확인한 뒤 담당자님께 회신드리겠습니다.<br>확인까지 잠시 시간이 걸릴 수 있습니다.</p>
+
+        <div class="demo-strip" id="doneDemo" role="note" style="margin-top:22px;text-align:left">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 9v4m0 4h.01M10.3 3.9 2.4 17.5A1.5 1.5 0 0 0 3.7 19.8h16.6a1.5 1.5 0 0 0 1.3-2.3L13.7 3.9a1.5 1.5 0 0 0-2.6 0Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span><b>미리보기 모드</b> — 실제 전송·메일 발송은 하지 않았습니다. 아래는 서버로 보내질 내용입니다.</span>
+        </div>
+
+        <dl class="done-summary" id="doneSummary"></dl>
+        <details id="payloadDetails" hidden style="margin-top:12px;text-align:left">
+          <summary class="small muted" style="cursor:pointer">전송 데이터 보기</summary>
+          <pre class="payload" id="payloadPre"></pre>
+        </details>
+
+        <div class="done-actions">
+          <button type="button" class="btn btn-ghost" id="editBtn">내용 수정하기</button>
+          <a class="btn btn-quiet" href="https://blog.naver.com/langs_lab" target="_blank" rel="noopener noreferrer">블로그 보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap inner">
+    <div class="who">
+      <img class="mark" src="assets/img/logo_horizontal.png" alt="아레테 성장연구소">
+      <b>아레테 성장연구소</b> · 대표 남혜지 · 사업자등록번호 105-40-08152<br>
+      경기도 수원시 팔달구 인계로124번길 19, 6-11-03 · <a href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a>
+    </div>
+    <div class="meta">
+      본 페이지는 교육 문의 접수용입니다.<br>
+      입력하신 정보는 문의 검토와 회신 목적으로만 사용됩니다.<br>
+      © 2026 Arete Growth lab.
+    </div>
+  </div>
+</footer>
+
+<!-- 개인정보 안내 모달 -->
+<div class="modal-back" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+  <div class="modal">
+    <h3 id="privacyTitle">개인정보 수집·이용 안내</h3>
+    <p>교육 문의를 받기 위해 아래와 같이 최소한의 정보를 수집합니다.</p>
+    <ul>
+      <li><b>수집·이용 목적</b> : 교육 문의 확인, 담당자 회신, 강의 제안·견적 안내</li>
+      <li><b>수집 항목</b> : 기관·회사명, 담당자 성함, 연락처, 이메일, 문의 내용(희망 일정·주제·인원·예산 등)</li>
+      <li><b>보유·이용 기간</b> : 문의 처리 완료 후 지체 없이 파기. 다만 계약·세무 관련 기록은 관련 법령이 정한 기간 동안 보관합니다.</li>
+      <li><b>동의 거부 권리</b> : 동의를 거부하실 수 있으나, 이 경우 문의 접수가 어렵습니다.</li>
+      <li><b>문의처</b> : <a href="mailto:contact@aretelab.co.kr">contact@aretelab.co.kr</a></li>
+    </ul>
+    <p class="small muted">문의 처리와 관련한 개인정보 문의는 위 이메일로 연락 주시면 안내드리겠습니다.</p>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-primary" id="privacyClose">확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/app-inquiry.js"></script>
+</body>
+</html>
