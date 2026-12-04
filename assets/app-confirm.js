@@ -216,7 +216,7 @@
     function finish(isDemo, data) {
       submitBtn.disabled = false;
       submitBtn.innerHTML = label;
-      showDone(data || payload, isDemo);
+      showDone(payload, isDemo); // 서버 응답에는 폼 값이 없으므로 입력값으로 요약을 그립니다
     }
 
     if (A.isDemo()) {
