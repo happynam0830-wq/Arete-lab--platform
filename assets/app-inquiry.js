@@ -80,7 +80,7 @@
   });
 
   /* ---------- 입력 시 오류 지우기 ---------- */
-  ["org", "manager", "phone", "email", "topic", "audience", "headcount", "budget", "channel", "consent"].forEach(function (id) {
+  ["org", "manager", "phone", "email", "topic", "audience", "headcount", "budget", "channel", "place", "consent"].forEach(function (id) {
     var el = document.getElementById(id);
     if (!el) return;
     el.addEventListener("input", function () { A.clearError(el); });
@@ -93,7 +93,7 @@
     var org = $("#org"), manager = $("#manager"), phone = $("#phone"),
         email = $("#email"), topic = $("#topic"), headcount = $("#headcount"),
         audience = $("#audience"), budget = $("#budget"), channel = $("#channel"),
-        consent = $("#consent");
+        place = $("#place"), consent = $("#consent");
 
     if (org.value.trim().length < 2) { A.setError(org, "기관·회사명을 입력해 주세요."); ok = false; }
     if (manager.value.trim().length < 2) { A.setError(manager, "담당자 성함을 입력해 주세요."); ok = false; }
@@ -130,6 +130,9 @@
       } else if (startEl.value && endEl.value && !A.hoursBetween(startEl.value, endEl.value)) {
         A.setError(startEl, "종료 시간이 시작 시간보다 늦어야 합니다."); ok = false;
       }
+    }
+    if (place.value.trim().length < 1) {
+      A.setError(place, "교육 장소(지역명 등)를 입력해 주세요."); ok = false;
     }
     if (!consent.checked) {
       A.setError(consent, "개인정보 수집·이용에 동의해 주세요."); ok = false;
@@ -195,6 +198,7 @@
       ["희망 일정", p.scheduleUnknown ? "미정" :
         ((p.date ? A.fmtDateKR(p.date) : "") + (p.startTime ? " " + p.startTime + (p.endTime ? "~" + p.endTime : "") : "") || "-")],
       ["교육 대상", (p.audience || "미정") + " · " + (p.headcount ? p.headcount + "명" : "인원 미정")],
+      ["교육 장소", p.place],
       ["예산", p.budget || "-"]
     ];
     $("#doneSummary").innerHTML = rows.map(function (r) {
