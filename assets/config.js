@@ -18,6 +18,10 @@ window.ARETE_CONFIG = {
 
   CONTACT_EMAIL: "contact@aretelab.co.kr",
 
+  // 영수증 입력 페이지(receipt.html)가 함께 보내는 열쇠값.
+  // Apps Script 스크립트 속성의 RECEIPT_KEY와 같아야 저장됩니다.
+  RECEIPT_KEY: "arete-rcpt-tg9p3b3ae4icbepmaa9j",
+
   // "auto" = SCRIPT_URL이 비어 있으면 미리보기 모드 / "on" = 강제 미리보기 / "off" = 실제 전송
   DEMO_MODE: "auto"
 };

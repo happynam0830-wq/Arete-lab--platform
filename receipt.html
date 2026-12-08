@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>영수증 입력 · 아레테 성장연구소</title>
+<meta name="theme-color" content="#1e4137">
+<link rel="stylesheet" href="assets/arete.css">
+<style>
+  body{ background:var(--ivory); }
+  .rc-head{ background:var(--green-deep); color:#fff; padding:22px 0 26px; }
+  .rc-head .brand{ font-size:11px; letter-spacing:.18em; color:var(--gold); font-weight:700; }
+  .rc-head h1{ margin:6px 0 4px; font-size:21px; letter-spacing:-.02em; }
+  .rc-head p{ margin:0; font-size:12.5px; color:#c9d6cf; line-height:1.5; }
+  .rc-main{ padding:22px 0 80px; }
+  .shot{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    border:1.5px dashed var(--line-strong); border-radius:var(--radius-lg); background:#fff;
+    padding:26px 16px; cursor:pointer; text-align:center; transition:border-color .15s, background .15s;
+  }
+  .shot:hover{ border-color:var(--green); background:#fcfdfb; }
+  .shot .ico{ font-size:26px; line-height:1; }
+  .shot strong{ font-size:14.5px; }
+  .shot span{ font-size:12px; color:var(--muted); }
+  .shot.has-img{ padding:0; border-style:solid; overflow:hidden; }
+  .shot.has-img img{ display:block; width:100%; max-height:280px; object-fit:contain; background:#f3f4f0; }
+  .shot.has-img .shot-hint{ padding:9px 12px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); width:100%; }
+  input[type=file]{ display:none; }
+  .ocr-note{ margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.55; }
+  .ocr-note.on{ color:var(--green); }
+  .ocr-note.err{ color:var(--danger); }
+  .row-2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media(max-width:520px){ .row-2{ grid-template-columns:1fr; } }
+  .actions{ display:flex; gap:10px; margin-top:22px; }
+  .actions .btn{ flex:1; }
+  .result{ margin-top:18px; padding:14px 16px; border-radius:var(--radius); background:var(--green-tint); font-size:13.5px; line-height:1.6; display:none; }
+  .result.on{ display:block; }
+  .result a{ font-weight:700; }
+  .seg{ display:flex; gap:8px; margin-bottom:16px; }
+  .seg button{
+    flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--line-strong);
+    background:#fff; color:var(--ink-soft); font-size:13.5px; font-weight:700; cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{ background:var(--green-deep); border-color:var(--green-deep); color:#fff; }
+  .hide{ display:none !important; }
+</style>
+</head>
+<body>
+
+<header class="rc-head">
+  <div class="wrap-narrow">
+    <div class="brand">ARETE PLATFORM</div>
+    <h1>영수증 입력</h1>
+    <p>사진을 찍으면 금액·가맹점을 읽어 노션 카드 내역에 넣어 드립니다.</p>
+  </div>
+</header>
+
+<main class="rc-main">
+  <div class="wrap-narrow">
+
+    <div class="seg" role="group" aria-label="입력 방법">
+      <button type="button" id="tabShot" aria-pressed="true">사진으로</button>
+      <button type="button" id="tabManual" aria-pressed="false">직접 입력</button>
+    </div>
+
+    <form id="receiptForm" novalidate>
+      <div id="paneShot">
+        <label class="shot" id="shotBox" for="photo">
+          <div class="ico">📷</div>
+          <strong>영수증 사진 찍기 / 고르기</strong>
+          <span>찍으면 자동으로 글자를 읽어요</span>
+        </label>
+        <input type="file" id="photo" accept="image/*" capture="environment">
+        <p class="ocr-note" id="ocrNote">사진을 올리면 자동으로 읽습니다. 처음 한 번은 인식 파일을 받느라 조금 걸려요.</p>
+      </div>
+
+      <fieldset class="fieldset" style="margin-top:20px; border-top:0; padding-top:0;">
+        <div class="field-grid">
+          <div class="field col-2">
+            <label for="merchant">가맹점</label>
+            <input type="text" id="merchant" name="merchant" autocomplete="off" placeholder="예) 쿠팡, 스타벅스 강남점">
+            <div class="help" id="merchantErr"></div>
+          </div>
+          <div class="field">
+            <label for="amount">금액</label>
+            <input type="text" id="amount" name="amount" inputmode="numeric" autocomplete="off" placeholder="예) 44,140">
+            <div class="help" id="amountErr"></div>
+          </div>
+          <div class="field">
+            <label for="usedAt">이용일</label>
+            <input type="date" id="usedAt" name="usedAt">
+            <div class="help" id="usedAtErr"></div>
+          </div>
+          <div class="row-2" style="grid-column:1 / -1;">
+            <div class="field">
+              <label for="card">카드사</label>
+              <select id="card" name="card">
+                <option value="현대카드">현대카드</option>
+                <option value="삼성카드">삼성카드</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="category">세부항목</label>
+              <select id="category" name="category">
+                <option value="">선택 안 함</option>
+                <option>온라인 쇼핑</option>
+                <option>마트·장보기</option>
+                <option>식비·카페</option>
+                <option>대중교통</option>
+                <option>출장 교통 — 택시</option>
+                <option>출장 교통 — 철도</option>
+                <option>출장 교통 — 하이패스·통행료</option>
+                <option>출장 식비·숙박</option>
+                <option>업무 툴·SW</option>
+                <option>구독·통신</option>
+                <option>구독·OTT·가전</option>
+                <option>도서·교재</option>
+                <option>숙박·여가·기타</option>
+                <option>의료·미용</option>
+                <option>보험·공과금</option>
+              </select>
+            </div>
+          </div>
+          <div class="field col-2">
+            <label for="classify">최종분류</label>
+            <select id="classify" name="classify">
+              <option value="확인필요" selected>확인필요 (나중에 정리)</option>
+              <option value="업무비">업무비</option>
+              <option value="개인·제외">개인·제외</option>
+            </select>
+            <div class="help">기본은 '확인필요'로 들어갑니다. 나중에 노션에서 바꾸시면 됩니다.</div>
+          </div>
+          <div class="field col-2">
+            <label for="memo">메모 (선택)</label>
+            <input type="text" id="memo" name="memo" autocomplete="off" placeholder="예) 강의 준비물 구입">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="resetBtn">비우기</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">노션에 저장</button>
+      </div>
+
+      <div class="result" id="result" role="status"></div>
+    </form>
+
+  </div>
+</main>
+
+<script src="assets/common.js"></script>
+<script src="assets/app-receipt.js"></script>
+</body>
+</html>
