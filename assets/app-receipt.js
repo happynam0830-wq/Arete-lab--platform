@@ -71,16 +71,56 @@
     return tessLoading;
   }
 
+  /* 영수증 사진은 글자가 작고 그림자가 져서, 키우고 흑백으로 바꾼 뒤 읽습니다. */
+  function preprocess(file) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxW = 2000;
+          var scale = Math.max(1, Math.min(2.4, maxW / img.width));
+          var c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+
+          var d = ctx.getImageData(0, 0, c.width, c.height);
+          var p = d.data, i, g, sum = 0, n = 0;
+          for (i = 0; i < p.length; i += 4) {
+            g = 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+            p[i] = p[i + 1] = p[i + 2] = g;
+            sum += g; n++;
+          }
+          var mean = sum / Math.max(1, n);
+          var thr = Math.max(110, Math.min(190, mean * 0.92));
+          for (i = 0; i < p.length; i += 4) {
+            var v = p[i] < thr ? 0 : 255;
+            p[i] = p[i + 1] = p[i + 2] = v;
+          }
+          ctx.putImageData(d, 0, 0);
+          resolve(c);
+        } catch (e) {
+          resolve(file);
+        }
+      };
+      img.onerror = function () { resolve(file); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
   function runOcr(file) {
     setNote("글자를 읽는 중이에요… (처음 한 번은 20초쯤 걸려요)", "on");
-    loadTesseract()
-      .then(function (T) {
-        return T.recognize(file, "kor", {
-          logger: function (m) {
-            if (m && m.status === "recognizing text") {
-              setNote("글자를 읽는 중이에요… " + Math.round((m.progress || 0) * 100) + "%", "on");
+    preprocess(file)
+      .then(function (input) {
+        return loadTesseract().then(function (T) {
+          return T.recognize(input, "kor", {
+            logger: function (m) {
+              if (m && m.status === "recognizing text") {
+                setNote("글자를 읽는 중이에요… " + Math.round((m.progress || 0) * 100) + "%", "on");
+              }
             }
-          }
+          });
         });
       })
       .then(function (r) {
@@ -102,6 +142,19 @@
   var NOISE_LINE = /주문\s*번호|사업자\s*(등록)?\s*번호|승인\s*번호|카드\s*번호|전화|TEL|휴대|계좌|주문자|배송지|우편\s*번호/i;
   var TITLE_NOISE = /^(주문\s*)?영수증$|^(거래\s*)?명세서$|^매출\s*전표$|^세금\s*계산서$|^청구서$|^견적서$|^카드\s*전표$|^주문\s*내역$|^결제\s*정보$/;
   var SKIP_MERCH = /대표|주소|업태|종목|가맹점\s*번호|POS|일시|결제일|거래\s*상세|상품\s*정보|판매가|수량|합계|총\s*상품|금액|부가세|과세|면세|승인|카드|현금|삼성페이|네이버페이|카카오페이|포인트|할인|배송/;
+
+
+  /* 글자 인식이 깨진 줄(숫자·기호가 뒤섞인 줄)은 상호로 쓰지 않습니다. */
+  function isGarbled(l) {
+    var korean = (l.match(/[가-힣]/g) || []).length;
+    var digits = (l.match(/\d/g) || []).length;
+    var weird = (l.match(/[^가-힣a-zA-Z0-9\s()\[\]\-.,&·'+]/g) || []).length;
+    if (korean < 2) return true;
+    if (digits > korean) return true;
+    if (weird > 2) return true;
+    if (/\d{4,}/.test(l)) return true;
+    return false;
+  }
 
   function parseReceipt(text) {
     var out = { merchant: "", amount: "", date: "", some: false };
@@ -193,6 +246,7 @@
         if (/^[\d\s\-.,:/()]+$/.test(l)) continue;
         if (/^\d{3}-\d{2}-\d{5}/.test(l)) continue;
         if (NOISE_LINE.test(l)) continue;
+        if (isGarbled(l)) continue;
         out.merchant = l;
         break;
       }
