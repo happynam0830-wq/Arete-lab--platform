@@ -12,7 +12,7 @@
   var A = window.ARETE;
 
   var $ = A.$;
-  var fileInput = $("#photo");
+  var fileInputs = [$("#photoCam"), $("#photoFile")];
   var shotBox = $("#shotBox");
   var ocrNote = $("#ocrNote");
   var form = $("#receiptForm");
@@ -42,14 +42,18 @@
   }
 
   /* ---------- 사진 고르기 ---------- */
-  fileInput.addEventListener("change", function () {
-    var file = fileInput.files && fileInput.files[0];
+  function onPick(e) {
+    var file = e.target.files && e.target.files[0];
     if (!file) return;
     var url = URL.createObjectURL(file);
     shotBox.classList.add("has-img");
-    shotBox.innerHTML = '<img alt="영수증 사진"><div class="shot-hint">다른 사진으로 바꾸려면 여기를 다시 누르세요</div>';
+    shotBox.innerHTML = '<img alt="영수증 사진"><div class="shot-hint">다른 사진으로 바꾸려면 위 버튼을 다시 누르세요</div>';
     shotBox.querySelector("img").src = url;
     runOcr(file);
+    e.target.value = "";
+  }
+  fileInputs.forEach(function (inp) {
+    if (inp) inp.addEventListener("change", onPick);
   });
 
   /* ---------- 글자 인식 ---------- */
@@ -178,7 +182,7 @@
   $("#resetBtn").addEventListener("click", function () {
     form.reset();
     shotBox.classList.remove("has-img");
-    shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진 찍기 / 고르기</strong><span>찍으면 자동으로 글자를 읽어요</span>';
+    shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진</strong><span>아래 버튼으로 찍거나 앨범에서 고르세요</span>';
     setNote("사진을 올리면 자동으로 읽습니다.", "");
     resultBox.className = "result";
     resultBox.textContent = "";
@@ -237,7 +241,7 @@
           (data.url ? '<a href="' + data.url + '" target="_blank" rel="noopener">카드 내역 열기</a>' : "");
         form.reset();
         shotBox.classList.remove("has-img");
-        shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진 찍기 / 고르기</strong><span>찍으면 자동으로 글자를 읽어요</span>';
+        shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진</strong><span>아래 버튼으로 찍거나 앨범에서 고르세요</span>';
         setNote("저장했어요. 다음 영수증을 찍어 주세요.", "on");
       })
       .catch(function (err) {

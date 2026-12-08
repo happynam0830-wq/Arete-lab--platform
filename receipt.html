@@ -25,7 +25,10 @@
   .shot.has-img{ padding:0; border-style:solid; overflow:hidden; }
   .shot.has-img img{ display:block; width:100%; max-height:280px; object-fit:contain; background:#f3f4f0; }
   .shot.has-img .shot-hint{ padding:9px 12px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); width:100%; }
-  input[type=file]{ display:none; }
+  .file-hidden{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; border:0; opacity:0; }
+  .pick-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .pick{ display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer; margin:0; }
   .ocr-note{ margin:12px 0 0; font-size:12px; color:var(--muted); line-height:1.55; }
   .ocr-note.on{ color:var(--green); }
   .ocr-note.err{ color:var(--danger); }
@@ -65,12 +68,20 @@
 
     <form id="receiptForm" novalidate>
       <div id="paneShot">
-        <label class="shot" id="shotBox" for="photo">
+        <div class="shot" id="shotBox">
           <div class="ico">📷</div>
-          <strong>영수증 사진 찍기 / 고르기</strong>
-          <span>찍으면 자동으로 글자를 읽어요</span>
-        </label>
-        <input type="file" id="photo" accept="image/*" capture="environment">
+          <strong>영수증 사진</strong>
+          <span>아래 버튼으로 찍거나 앨범에서 고르세요</span>
+        </div>
+
+        <div class="pick-row">
+          <label class="btn btn-primary pick" for="photoCam">카메라로 찍기</label>
+          <label class="btn btn-ghost pick" for="photoFile">앨범에서 고르기</label>
+        </div>
+
+        <!-- display:none 은 안드로이드에서 안 열리는 경우가 있어 화면 밖으로 밀어 둡니다 -->
+        <input type="file" class="file-hidden" id="photoCam" accept="image/*" capture="environment">
+        <input type="file" class="file-hidden" id="photoFile" accept="image/*">
         <p class="ocr-note" id="ocrNote">사진을 올리면 자동으로 읽습니다. 처음 한 번은 인식 파일을 받느라 조금 걸려요.</p>
       </div>
 
