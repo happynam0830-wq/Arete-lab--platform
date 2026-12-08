@@ -226,11 +226,14 @@
         if (v >= 100 && v <= 3000000) consider("", v, 0);
       });
     }
+    /* 금액은 최소 500원부터 인정합니다. (100 같은 조각이 자주 섞여 들어옵니다) */
+    var keys = Object.keys(votes).map(function (k) { return parseInt(k, 10); });
+    var hasBig = keys.some(function (v) { return v >= 500; });
     var bestValue = "";
     var bestScore = -1;
-    Object.keys(votes).forEach(function (k) {
-      var v = parseInt(k, 10);
-      var score = votes[k];
+    keys.forEach(function (v) {
+      if (hasBig && v < 500) return;
+      var score = votes[v];
       if (score > bestScore || (score === bestScore && v > parseInt(bestValue || "0", 10))) {
         bestScore = score;
         bestValue = String(v);
