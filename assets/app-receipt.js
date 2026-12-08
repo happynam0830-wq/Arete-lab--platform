@@ -125,6 +125,7 @@
       })
       .then(function (r) {
         var text = (r && r.data && r.data.text) || "";
+        try { window.__lastOcrText = text; } catch (ignore) {}
         var parsed = parseReceipt(text);
         applyParsed(parsed);
         if (parsed.some) {
