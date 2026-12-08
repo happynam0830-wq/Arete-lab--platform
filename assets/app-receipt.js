@@ -183,17 +183,25 @@
       }
       return "";
     }
-    out.date = findDate(raw) || findDate(compact);
+    var dateHint = "";
+    (raw.split(/\r?\n/).forEach(function (line) {
+      if (!dateHint && /결제\s*일|거래\s*일|구매\s*일|승인\s*일|사용\s*일|이용\s*일/.test(line)) {
+        var found = findDate(line);
+        if (found) dateHint = found;
+      }
+    }));
+    out.date = dateHint || findDate(raw) || findDate(compact);
 
     /* --- 금액 ---
        '합계·총액·결제'가 적힌 줄을 가장 믿고, 그다음이 '원'이 붙은 숫자입니다.
        주문번호·사업자등록번호처럼 긴 숫자가 섞인 줄은 아예 봅니다. */
-    var best = null;
+    /* 영수증은 같은 금액이 여러 줄에 반복됩니다(상품금액·총액·합계·결제수단).
+       그래서 '가장 무거운 한 줄'이 아니라 '가장 많이 나온 값'을 고릅니다. */
+    var votes = {};
     function consider(line, value, weight) {
       if (!value || value < 100 || value > 10000000) return;
-      if (!best || weight > best.weight || (weight === best.weight && value > best.value)) {
-        best = { value: value, weight: weight };
-      }
+      if (!votes[value]) votes[value] = 0;
+      votes[value] += (weight + 1);
     }
     lines.forEach(function (line) {
       if (NOISE_LINE.test(line)) return;
@@ -211,14 +219,24 @@
         consider(line, v, w);
       }
     });
-    if (!best) {
+    if (!Object.keys(votes).length) {
       var all = raw.match(/\d{1,3}(?:,\d{3})+|\d{3,7}/g) || [];
       all.forEach(function (n) {
         var v = parseInt(n.replace(/,/g, ""), 10);
         if (v >= 100 && v <= 3000000) consider("", v, 0);
       });
     }
-    if (best) out.amount = String(best.value);
+    var bestValue = "";
+    var bestScore = -1;
+    Object.keys(votes).forEach(function (k) {
+      var v = parseInt(k, 10);
+      var score = votes[k];
+      if (score > bestScore || (score === bestScore && v > parseInt(bestValue || "0", 10))) {
+        bestScore = score;
+        bestValue = String(v);
+      }
+    });
+    if (bestValue) out.amount = bestValue;
 
     /* --- 가맹점 ---
        '(주)'·'㈜'가 붙은 상호를 가장 먼저 찾고, 없으면 머리말이 아닌 첫 줄을 씁니다. */
