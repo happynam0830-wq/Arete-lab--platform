@@ -127,7 +127,7 @@
         var text = (r && r.data && r.data.text) || "";
         try { window.__lastOcrText = text; } catch (ignore) {}
         var parsed = parseReceipt(text);
-        applyParsed(parsed);
+        applyParsed(parsed, text);
         if (parsed.some) {
           setNote("읽었어요. 틀린 칸은 고쳐 주세요.", "on");
         } else {
@@ -137,6 +137,31 @@
       .catch(function (err) {
         setNote(err.message || "인식에 실패했어요. 직접 입력해 주세요.", "err");
       });
+  }
+
+
+  /* 가맹점 이름을 보고 세부항목을 알아서 골라 둡니다. 필요하면 직접 바꾸면 됩니다. */
+  var CATEGORY_RULES = [
+    [/교보문고|영풍문고|알라딘|예스24|반디|북스|서점|도서/, "도서·교재"],
+    [/스타벅스|투썸|이디야|메가커피|커피|카페|베이커리|빽다방|파리바게|뚜레쥬르/, "식비·카페"],
+    [/김밥|식당|분식|국밥|치킨|피자|버거|맥도날드|롯데리아|서브웨이|배달|요기요|배민/, "식비·카페"],
+    [/이마트|홈플러스|코스트코|컬리|마켓컬리|노브랜드|하나로|농협|수퍼|슈퍼|마트/, "마트·장보기"],
+    [/쿠팡|네이버쇼핑|11번가|지마켓|G마켓|옥션|무신사|오늘의집|ssg|SSG/, "온라인 쇼핑"],
+    [/코레일|KTX|SRT|에스알|무궁화|새마을/, "출장 교통 — 철도"],
+    [/카카오T|카카오택시|우버|UT|택시/, "출장 교통 — 택시"],
+    [/하이패스|통행료|도로공사|주차|파킹/, "출장 교통 — 하이패스·통행료"],
+    [/티머니|지하철|버스|교통카드/, "대중교통"],
+    [/노션|Notion|어도비|Adobe|구글|Google|AWS|깃허브|GitHub|줌|Zoom|슬랙|Slack|챗지피티|ChatGPT|클로드/, "업무 툴·SW"],
+    [/호텔|숙소|리조트|에어비앤비|펜션/, "숙박·여가·기타"]
+  ];
+  var categoryTouched = false;
+
+  function guessCategory(text, merchant) {
+    var hay = (merchant || "") + " " + (text || "");
+    for (var i = 0; i < CATEGORY_RULES.length; i++) {
+      if (CATEGORY_RULES[i][0].test(hay)) return CATEGORY_RULES[i][1];
+    }
+    return "";
   }
 
   /* ---------- 인식 결과 해석 ---------- */
@@ -278,7 +303,11 @@
     return out;
   }
 
-  function applyParsed(p) {
+  function applyParsed(p, text) {
+    if (!categoryTouched) {
+      var guess = guessCategory(text, p.merchant);
+      if (guess) $("#category").value = guess;
+    }
     if (p.merchant && !$("#merchant").value) $("#merchant").value = p.merchant;
     if (p.amount && !$("#amount").value) $("#amount").value = fmtAmount(p.amount);
     if (p.date && !dateTouched) $("#usedAt").value = p.date;
@@ -300,6 +329,7 @@
 
   /* 이용일은 기본값이 오늘로 채워져 있으므로, 사진에서 읽은 날짜가 있으면 덮어씁니다.
      대표님이 직접 고친 뒤에는 건드리지 않습니다. */
+  $("#category").addEventListener("change", function () { categoryTouched = true; });
   $("#usedAt").addEventListener("change", function () { dateTouched = true; });
   $("#usedAt").addEventListener("input", function () { dateTouched = true; });
 
@@ -313,6 +343,7 @@
   $("#resetBtn").addEventListener("click", function () {
     form.reset();
     dateTouched = false;
+    categoryTouched = false;
     $("#usedAt").value = todayISO();
     shotBox.classList.remove("has-img");
     shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진</strong><span>아래 버튼으로 찍거나 앨범에서 고르세요</span>';
@@ -365,7 +396,7 @@
       usedAt: usedAt,
       card: $("#card").value,
       category: $("#category").value,
-      classify: $("#classify").value,
+      classify: "업무비",
       memo: $("#memo").value.trim()
     })
       .then(function (data) {

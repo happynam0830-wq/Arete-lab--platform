@@ -106,14 +106,14 @@
             <div class="field">
               <label for="card">카드사</label>
               <select id="card" name="card">
+                <option value="삼성카드" selected>삼성카드</option>
                 <option value="현대카드">현대카드</option>
-                <option value="삼성카드">삼성카드</option>
               </select>
             </div>
             <div class="field">
               <label for="category">세부항목</label>
               <select id="category" name="category">
-                <option value="">선택 안 함</option>
+                <option value="">자동으로 고르기</option>
                 <option>온라인 쇼핑</option>
                 <option>마트·장보기</option>
                 <option>식비·카페</option>
@@ -121,27 +121,13 @@
                 <option>출장 교통 — 택시</option>
                 <option>출장 교통 — 철도</option>
                 <option>출장 교통 — 하이패스·통행료</option>
-                <option>출장 식비·숙박</option>
-                <option>업무 툴·SW</option>
-                <option>구독·통신</option>
-                <option>구독·OTT·가전</option>
                 <option>도서·교재</option>
+                <option>업무 툴·SW</option>
                 <option>숙박·여가·기타</option>
-                <option>의료·미용</option>
-                <option>보험·공과금</option>
               </select>
             </div>
           </div>
-          <div class="field col-2">
-            <label for="classify">최종분류</label>
-            <select id="classify" name="classify">
-              <option value="확인필요" selected>확인필요 (나중에 정리)</option>
-              <option value="업무비">업무비</option>
-              <option value="개인·제외">개인·제외</option>
-            </select>
-            <div class="help">기본은 '확인필요'로 들어갑니다. 나중에 노션에서 바꾸시면 됩니다.</div>
-          </div>
-          <div class="field col-2">
+<div class="field col-2">
             <label for="memo">메모 (선택)</label>
             <input type="text" id="memo" name="memo" autocomplete="off" placeholder="예) 강의 준비물 구입">
           </div>
@@ -161,6 +147,6 @@
 
 <script src="assets/config.js?v=20261208j"></script>
 <script src="assets/common.js?v=20261208j"></script>
-<script src="assets/app-receipt.js?v=20261208j"></script>
+<script src="assets/app-receipt.js?v=20261208k"></script>
 </body>
 </html>
