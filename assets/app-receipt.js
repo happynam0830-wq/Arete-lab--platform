@@ -19,6 +19,7 @@
   var resultBox = $("#result");
   var saveBtn = $("#saveBtn");
   var manualMode = false;
+  var dateTouched = false;
 
   var TESS_CDN = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
   var tessLoading = null;
@@ -155,7 +156,7 @@
   function applyParsed(p) {
     if (p.merchant && !$("#merchant").value) $("#merchant").value = p.merchant;
     if (p.amount && !$("#amount").value) $("#amount").value = fmtAmount(p.amount);
-    if (p.date && !$("#usedAt").value) $("#usedAt").value = p.date;
+    if (p.date && !dateTouched) $("#usedAt").value = p.date;
   }
 
   /* ---------- 직접 입력 전환 ---------- */
@@ -172,6 +173,11 @@
     $("#paneShot").classList.add("hide");
   });
 
+  /* 이용일은 기본값이 오늘로 채워져 있으므로, 사진에서 읽은 날짜가 있으면 덮어씁니다.
+     대표님이 직접 고친 뒤에는 건드리지 않습니다. */
+  $("#usedAt").addEventListener("change", function () { dateTouched = true; });
+  $("#usedAt").addEventListener("input", function () { dateTouched = true; });
+
   /* ---------- 금액 칸: 숫자만 + 콤마 ---------- */
   $("#amount").addEventListener("input", function (e) {
     var v = digitsOnly(e.target.value);
@@ -181,6 +187,8 @@
   /* ---------- 비우기 ---------- */
   $("#resetBtn").addEventListener("click", function () {
     form.reset();
+    dateTouched = false;
+    $("#usedAt").value = todayISO();
     shotBox.classList.remove("has-img");
     shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진</strong><span>아래 버튼으로 찍거나 앨범에서 고르세요</span>';
     setNote("사진을 올리면 자동으로 읽습니다.", "");
@@ -240,6 +248,8 @@
         resultBox.innerHTML = "노션에 저장했어요. " +
           (data.url ? '<a href="' + data.url + '" target="_blank" rel="noopener">카드 내역 열기</a>' : "");
         form.reset();
+        dateTouched = false;
+        $("#usedAt").value = todayISO();
         shotBox.classList.remove("has-img");
         shotBox.innerHTML = '<div class="ico">📷</div><strong>영수증 사진</strong><span>아래 버튼으로 찍거나 앨범에서 고르세요</span>';
         setNote("저장했어요. 다음 영수증을 찍어 주세요.", "on");
