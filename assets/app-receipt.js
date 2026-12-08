@@ -99,65 +99,103 @@
   }
 
   /* ---------- 인식 결과 해석 ---------- */
+  var NOISE_LINE = /주문\s*번호|사업자\s*(등록)?\s*번호|승인\s*번호|카드\s*번호|전화|TEL|휴대|계좌|주문자|배송지|우편\s*번호/i;
+  var TITLE_NOISE = /^(주문\s*)?영수증$|^(거래\s*)?명세서$|^매출\s*전표$|^세금\s*계산서$|^청구서$|^견적서$|^카드\s*전표$|^주문\s*내역$|^결제\s*정보$/;
+  var SKIP_MERCH = /대표|주소|업태|종목|가맹점\s*번호|POS|일시|결제일|거래\s*상세|상품\s*정보|판매가|수량|합계|총\s*상품|금액|부가세|과세|면세|승인|카드|현금|삼성페이|네이버페이|카카오페이|포인트|할인|배송/;
+
   function parseReceipt(text) {
     var out = { merchant: "", amount: "", date: "", some: false };
-    var lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var raw = String(text || "");
+    var lines = raw.split(/\r?\n/).map(function (l) { return l.replace(/\s+/g, " ").trim(); }).filter(Boolean);
 
-    /* 날짜: 2026-11-03 / 2026.11.03 / 2026/11/03 / 26.11.03 / 2026년 11월 3일
-       글자 사이에 띄어쓰기가 섞여 읽히는 경우가 많아 공백을 뺀 문자열도 함께 봅니다. */
-    var compact = String(text || "").replace(/\s+/g, "");
+    /* --- 날짜 --- */
+    var compact = raw.replace(/\s+/g, "");
     function findDate(src) {
-      var a = src.match(/(20\d{2})[.\-\/년]?(\d{1,2})[.\-\/월]?(\d{1,2})/);
-      if (a) {
-        var mm = parseInt(a[2], 10), dd = parseInt(a[3], 10);
+      var re1 = /(20\d{2})[.\-\/년]?(\d{1,2})[.\-\/월]?(\d{1,2})/g;
+      var m;
+      while ((m = re1.exec(src)) !== null) {
+        var mm = parseInt(m[2], 10), dd = parseInt(m[3], 10);
         if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
-          return a[1] + "-" + String(mm).padStart(2, "0") + "-" + String(dd).padStart(2, "0");
+          return m[1] + "-" + String(mm).padStart(2, "0") + "-" + String(dd).padStart(2, "0");
         }
+        re1.lastIndex = m.index + 1;   // 겹친 자리에서 다시 찾기
       }
-      var b = src.match(/(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
-      if (b) {
-        var m2 = parseInt(b[2], 10), d2 = parseInt(b[3], 10);
+      var re2 = /(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/g;
+      while ((m = re2.exec(src)) !== null) {
+        var m2 = parseInt(m[2], 10), d2 = parseInt(m[3], 10);
         if (m2 >= 1 && m2 <= 12 && d2 >= 1 && d2 <= 31) {
-          return "20" + b[1] + "-" + String(m2).padStart(2, "0") + "-" + String(d2).padStart(2, "0");
+          return "20" + m[1] + "-" + String(m2).padStart(2, "0") + "-" + String(d2).padStart(2, "0");
         }
+        re2.lastIndex = m.index + 1;
       }
       return "";
     }
-    out.date = findDate(text) || findDate(compact);
+    out.date = findDate(raw) || findDate(compact);
 
-    /* 금액: '합계/총액/결제' 줄의 숫자를 우선, 없으면 가장 큰 숫자 */
-    var candidates = [];
-    var amountLine = null;
+    /* --- 금액 ---
+       '합계·총액·결제'가 적힌 줄을 가장 믿고, 그다음이 '원'이 붙은 숫자입니다.
+       주문번호·사업자등록번호처럼 긴 숫자가 섞인 줄은 아예 봅니다. */
+    var best = null;
+    function consider(line, value, weight) {
+      if (!value || value < 100 || value > 10000000) return;
+      if (!best || weight > best.weight || (weight === best.weight && value > best.value)) {
+        best = { value: value, weight: weight };
+      }
+    }
     lines.forEach(function (line) {
-      if (/합\s*계|총\s*액|결제\s*금액|받을\s*금액|청구\s*금액|승인\s*금액/.test(line)) {
-        if (!amountLine) amountLine = line;
+      if (NOISE_LINE.test(line)) return;
+      var strong = /합\s*계|총\s*액|총\s*상품금액|결제\s*금액|받을\s*금액|청구\s*금액|승인\s*금액|결제\s*정보|판매\s*금액|청구\s*액/.test(line);
+      var re = /(\d{1,3}(?:,\d{3})+|\d{3,7})\s*(원|₩)?/g;
+      var m;
+      while ((m = re.exec(line)) !== null) {
+        var digit = m[1].replace(/,/g, "");
+        if (digit.length > 8) continue;
+        var v = parseInt(digit, 10);
+        var w = 0;
+        if (strong) w += 3;
+        if (m[2]) w += 2;
+        if (v >= 100 && v <= 1000000) w += 1;
+        consider(line, v, w);
       }
     });
-    var scan = amountLine ? [amountLine] : lines;
-    scan.forEach(function (line) {
-      var nums = line.match(/\d{1,3}(?:[,\.]\d{3})+|\d{4,}/g);
-      if (!nums) return;
-      nums.forEach(function (n) {
-        var v = parseInt(digitsOnly(n), 10);
-        if (v >= 100 && v <= 50000000) candidates.push(v);
+    if (!best) {
+      var all = raw.match(/\d{1,3}(?:,\d{3})+|\d{3,7}/g) || [];
+      all.forEach(function (n) {
+        var v = parseInt(n.replace(/,/g, ""), 10);
+        if (v >= 100 && v <= 3000000) consider("", v, 0);
       });
-    });
-    if (!candidates.length) {
-      var all = digitsOnly(text).match(/\d{3,8}/g) || [];
-      all.forEach(function (n) { var v = parseInt(n, 10); if (v >= 100) candidates.push(v); });
     }
-    if (candidates.length) out.amount = String(Math.max.apply(null, candidates));
+    if (best) out.amount = String(best.value);
 
-    /* 가맹점: 첫 줄 중 숫자·날짜·사업자번호가 아닌 것 */
-    var skip = /^(영수증|매출전표|카드전표|승인|거래|일시|금액|합계|부가세|과세|면세|사업자|대표|전화|주소|TEL|NO\.?)/i;
-    for (var i = 0; i < Math.min(lines.length, 8); i++) {
-      var l = lines[i].replace(/[|\[\]{}<>]/g, "").trim();
-      if (l.length < 2 || l.length > 30) continue;
-      if (skip.test(l)) continue;
-      if (/^[\d\s\-.,:/()]+$/.test(l)) continue;
-      if (/^\d{3}-\d{2}-\d{5}/.test(l)) continue;
-      out.merchant = l;
-      break;
+    /* --- 가맹점 ---
+       '(주)'·'㈜'가 붙은 상호를 가장 먼저 찾고, 없으면 머리말이 아닌 첫 줄을 씁니다. */
+    function cleanName(l) {
+      var t = l.replace(/^(가맹점|상호|업체명|사업자명|판매자)\s*[:：]?\s*/, "");
+      return t.replace(/^[|\[\]{}<>\-·•]+|[|\[\]{}<>\-·•]+$/g, "").trim();
+    }
+    var corp = "";
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (NOISE_LINE.test(line)) continue;
+      if (/\(주\)|㈜|\bCo\.,?\s*Ltd/i.test(line) && !/대표|주소|업태|종목/.test(line)) {
+        corp = cleanName(line);
+        break;
+      }
+    }
+    if (corp) {
+      out.merchant = corp;
+    } else {
+      for (var j = 0; j < Math.min(lines.length, 12); j++) {
+        var l = cleanName(lines[j]);
+        if (l.length < 2 || l.length > 30) continue;
+        if (TITLE_NOISE.test(l)) continue;
+        if (SKIP_MERCH.test(l)) continue;
+        if (/^[\d\s\-.,:/()]+$/.test(l)) continue;
+        if (/^\d{3}-\d{2}-\d{5}/.test(l)) continue;
+        if (NOISE_LINE.test(l)) continue;
+        out.merchant = l;
+        break;
+      }
     }
 
     out.some = !!(out.amount || out.merchant || out.date);
