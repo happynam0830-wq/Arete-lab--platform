@@ -103,16 +103,27 @@
     var out = { merchant: "", amount: "", date: "", some: false };
     var lines = String(text || "").split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
 
-    /* 날짜: 2026-11-03 / 2026.11.03 / 2026/11/03 / 26.11.03 / 11.03 */
-    var ym = text.match(/(20\d{2})[.\-\/년]\s*(\d{1,2})[.\-\/월]\s*(\d{1,2})/);
-    if (ym) {
-      out.date = ym[1] + "-" + String(ym[2]).padStart(2, "0") + "-" + String(ym[3]).padStart(2, "0");
-    } else {
-      var ym2 = text.match(/\b(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})\b/);
-      if (ym2) {
-        out.date = "20" + ym2[1] + "-" + String(ym2[2]).padStart(2, "0") + "-" + String(ym2[3]).padStart(2, "0");
+    /* 날짜: 2026-11-03 / 2026.11.03 / 2026/11/03 / 26.11.03 / 2026년 11월 3일
+       글자 사이에 띄어쓰기가 섞여 읽히는 경우가 많아 공백을 뺀 문자열도 함께 봅니다. */
+    var compact = String(text || "").replace(/\s+/g, "");
+    function findDate(src) {
+      var a = src.match(/(20\d{2})[.\-\/년]?(\d{1,2})[.\-\/월]?(\d{1,2})/);
+      if (a) {
+        var mm = parseInt(a[2], 10), dd = parseInt(a[3], 10);
+        if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+          return a[1] + "-" + String(mm).padStart(2, "0") + "-" + String(dd).padStart(2, "0");
+        }
       }
+      var b = src.match(/(\d{2})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+      if (b) {
+        var m2 = parseInt(b[2], 10), d2 = parseInt(b[3], 10);
+        if (m2 >= 1 && m2 <= 12 && d2 >= 1 && d2 <= 31) {
+          return "20" + b[1] + "-" + String(m2).padStart(2, "0") + "-" + String(d2).padStart(2, "0");
+        }
+      }
+      return "";
     }
+    out.date = findDate(text) || findDate(compact);
 
     /* 금액: '합계/총액/결제' 줄의 숫자를 우선, 없으면 가장 큰 숫자 */
     var candidates = [];
