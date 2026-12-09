@@ -88,6 +88,8 @@
     .mk-head .inner{ width:calc(100% - 30px); gap:10px; }
     .mk-head h1{ font-size:15px; }
     .mk-head img{ height:17px; }
+    .mk-head .kicker{ font-size:9px; letter-spacing:.1em; }
+    .mk-head .sep{ display:none; }
   }
 
   /* ---------- 본문 ---------- */
@@ -95,8 +97,8 @@
   .mk-main .inner{ width:min(980px, calc(100% - 40px)); margin:0 auto; }
   @media (max-width:520px){ .mk-main .inner{ width:calc(100% - 30px); } }
   .mk-lead{
-    display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px;
-    margin:0 0 16px; font-size:12.5px; color:var(--muted); line-height:1.6;
+    margin:0 0 16px; max-width:58em;
+    font-size:12.5px; color:var(--muted); line-height:1.65;
   }
   .mk-lead b{ color:var(--ink-soft); }
 
