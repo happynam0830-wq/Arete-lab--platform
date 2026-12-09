@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>교담자 확인서 링크 생성기 · 아레테 플랫폼</title>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1e4137">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'self'">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<link rel="stylesheet" href="assets/arete.css?v=20261210a">
+<style>
+  /* ============================================================
+     교담자 확인서 링크 생성기 (confirm-maker.html)
+     - 공개 페이지입니다. 개인정보·노션 DB ID·연락처를 넣지 않습니다.
+     - 입력값은 브라우저 안에서만 링크 문자열로 조립되고 어디로도 전송되지 않습니다.
+     ============================================================ */
+  body{ background:var(--ivory); }
+  .sr{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap; border:0;
+  }
+
+  /* ---------- 잠금 화면 ---------- */
+  .lock-wrap{
+    min-height:100svh; display:grid; place-items:center; padding:32px 18px;
+    background:
+      radial-gradient(700px 380px at 88% -10%, rgba(194,160,84,.16), rgba(194,160,84,0) 70%),
+      radial-gradient(520px 320px at 6% 110%, rgba(44,90,76,.10), rgba(44,90,76,0) 70%),
+      var(--ivory);
+  }
+  .lock-card{
+    width:min(408px, 100%); background:var(--paper); border:1px solid var(--line);
+    border-radius:20px; padding:32px 28px 26px; box-shadow:var(--shadow); text-align:center;
+    position:relative; overflow:hidden;
+  }
+  .lock-card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--green-deep), var(--green), var(--gold));
+  }
+  .lock-logo{ height:26px; width:auto; opacity:.95; }
+  .lock-kicker{
+    margin:18px 0 0; font-size:10.5px; font-weight:700; letter-spacing:.2em; color:var(--gold);
+  }
+  .lock-card h1{ font-size:20px; letter-spacing:-.03em; margin-top:7px; }
+  .lock-sub{ margin:9px 0 0; font-size:12.5px; color:var(--muted); line-height:1.6; }
+  .lock-form{ margin-top:22px; display:flex; flex-direction:column; gap:10px; }
+  .pin-input{
+    text-align:center; font-size:19px; letter-spacing:.42em; font-weight:700;
+    padding:13px 10px 13px 16px; color:var(--green-deep); background:#fbfcf9;
+  }
+  .pin-input::placeholder{ letter-spacing:-.01em; font-size:13.5px; font-weight:400; color:#a9b0b3; }
+  .lock-form .err{ text-align:left; }
+  .lock-foot{
+    margin:18px 0 0; padding-top:16px; border-top:1px solid var(--line);
+    font-size:11.5px; color:var(--muted); line-height:1.6;
+  }
+  .lock-foot svg{ width:13px; height:13px; vertical-align:-2px; margin-right:4px; color:var(--green); }
+
+  /* ---------- 상단 바 ---------- */
+  .mk-head{
+    background:var(--green-deep); color:#fff; padding:17px 0 21px;
+    position:relative; overflow:hidden;
+  }
+  .mk-head::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(620px 260px at 92% -30%, rgba(194,160,84,.28), rgba(194,160,84,0) 70%);
+  }
+  .mk-head .inner{
+    position:relative; width:min(980px, calc(100% - 40px)); margin:0 auto;
+    display:flex; align-items:center; gap:13px;
+  }
+  .mk-head img{ height:19px; width:auto; opacity:.95; }
+  .mk-head .sep{ width:1px; height:15px; background:rgba(255,255,255,.26); }
+  .mk-head .titles{ display:flex; flex-direction:column; gap:1px; min-width:0; }
+  .mk-head .kicker{ font-size:10px; letter-spacing:.16em; color:#dcc27f; font-weight:700; }
+  .mk-head h1{ font-size:16.5px; letter-spacing:-.02em; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mk-head .lock-btn{
+    margin-left:auto; display:inline-flex; align-items:center; gap:6px; flex:0 0 auto;
+    font-size:11.5px; font-weight:700; color:rgba(255,255,255,.9);
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.26);
+    border-radius:999px; padding:7px 12px; cursor:pointer;
+  }
+  .mk-head .lock-btn:hover{ background:rgba(255,255,255,.16); color:#fff; }
+  .mk-head .lock-btn svg{ width:12px; height:12px; }
+  @media (max-width:520px){
+    .mk-head .inner{ width:calc(100% - 30px); gap:10px; }
+    .mk-head h1{ font-size:15px; }
+    .mk-head img{ height:17px; }
+  }
+
+  /* ---------- 본문 ---------- */
+  .mk-main{ padding:20px 0 64px; }
+  .mk-main .inner{ width:min(980px, calc(100% - 40px)); margin:0 auto; }
+  @media (max-width:520px){ .mk-main .inner{ width:calc(100% - 30px); } }
+  .mk-lead{
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 12px;
+    margin:0 0 16px; font-size:12.5px; color:var(--muted); line-height:1.6;
+  }
+  .mk-lead b{ color:var(--ink-soft); }
+
+  .mk-grid{ display:grid; grid-template-columns:minmax(0,1fr) 348px; gap:18px; align-items:start; }
+  @media (max-width:900px){ .mk-grid{ grid-template-columns:1fr; } }
+
+  .mk-card{ padding:22px 24px 24px; }
+  @media (max-width:520px){ .mk-card{ padding:18px 18px 20px; border-radius:16px; } }
+  .mk-card > h2{ font-size:15px; letter-spacing:-.02em; }
+  .mk-card > .desc{ margin:6px 0 0; font-size:12px; color:var(--muted); line-height:1.55; }
+
+  .sec-head{ display:flex; gap:11px; align-items:flex-start; margin:22px 0 14px; }
+  .sec-head .num{
+    flex:0 0 auto; font-size:10.5px; font-weight:700; letter-spacing:.1em; color:var(--gold);
+    border:1px solid var(--gold-soft); background:#fffdf7; border-radius:7px; padding:4px 7px;
+    line-height:1; margin-top:2px;
+  }
+  .sec-head h3{ font-size:14px; letter-spacing:-.015em; }
+  .sec-head p{ margin:3px 0 0; font-size:11.5px; color:var(--muted); line-height:1.5; }
+
+  .pid-ok{
+    display:flex; align-items:center; gap:6px; margin:2px 0 0;
+    font-size:11.5px; color:var(--green-deep); line-height:1.5;
+  }
+  .pid-ok svg{ width:13px; height:13px; flex:0 0 auto; }
+  .pid-ok code{
+    font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px;
+    background:var(--green-tint); border-radius:5px; padding:2px 6px; word-break:break-all;
+  }
+
+  .mk-actions{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    margin-top:24px; padding-top:20px; border-top:1px solid var(--line);
+  }
+  .mk-actions .btn{ min-width:200px; }
+  .mk-actions .note{ flex:1 1 220px; font-size:11.5px; color:var(--muted); line-height:1.55; }
+  @media (max-width:520px){ .mk-actions .btn{ width:100%; min-width:0; } }
+
+  /* ---------- 결과 카드 ---------- */
+  .link-card{ position:sticky; top:16px; }
+  @media (max-width:900px){ .link-card{ position:static; } }
+  .link-empty{
+    margin-top:14px; padding:20px 16px; text-align:center; border:1.5px dashed var(--line-strong);
+    border-radius:12px; background:#fcfcf8; font-size:12px; color:var(--muted); line-height:1.6;
+  }
+  .link-empty svg{ width:22px; height:22px; display:block; margin:0 auto 8px; color:#b3bcb4; }
+  .link-box{ margin-top:14px; }
+  .link-out{
+    display:block; width:100%; resize:none; min-height:88px;
+    font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11.5px; line-height:1.6;
+    color:var(--green-deep); background:#f7f9f5; border:1px solid var(--line);
+    border-radius:10px; padding:11px 12px; word-break:break-all;
+  }
+  .link-out:focus{ outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(44,90,76,.1); background:#fff; }
+  .link-btns{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+  .link-btns .btn{ min-height:42px; font-size:13.5px; padding:10px 12px; }
+  .base-note{ margin:10px 0 0; font-size:10.5px; color:#939c96; line-height:1.5; word-break:break-all; }
+  .base-note b{ color:var(--muted); font-weight:700; }
+  .howto{ margin:16px 0 0; padding:14px 0 0; border-top:1px solid var(--line); gap:11px; }
+  .howto li{ font-size:11.5px; color:var(--muted); }
+  .howto li b{ font-size:11.5px; color:var(--ink-soft); }
+
+  .summary{ margin:16px 0 0; border-top:1px solid var(--line); }
+  .summary .row{
+    display:grid; grid-template-columns:58px 1fr; gap:8px;
+    padding:9px 0; border-bottom:1px solid var(--line); font-size:12px;
+  }
+  .summary .row:last-child{ border-bottom:0; }
+  .summary dt{ color:var(--muted); }
+  .summary dd{ margin:0; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; }
+
+  /* ---------- 바로가기 ---------- */
+  .shortcuts{ margin-top:20px; }
+  .shortcuts h2{ font-size:12px; letter-spacing:.02em; color:var(--muted); margin-bottom:10px; font-weight:700; }
+  .shortcut-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .shortcut-grid{ grid-template-columns:1fr; } }
+  .shortcut{
+    display:flex; align-items:center; gap:12px; padding:14px 16px; text-decoration:none;
+    background:var(--paper); border:1px solid var(--line); border-radius:13px;
+    color:inherit; transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+  }
+  .shortcut:hover{ border-color:var(--green); box-shadow:var(--shadow-sm); transform:translateY(-1px); }
+  .shortcut .ico{
+    flex:0 0 auto; width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    background:var(--green-tint); color:var(--green-deep);
+  }
+  .shortcut .ico svg{ width:17px; height:17px; }
+  .shortcut b{ display:block; font-size:13px; letter-spacing:-.01em; }
+  .shortcut span{ display:block; font-size:11px; color:var(--muted); margin-top:1px; }
+  .shortcut .arrow{ margin-left:auto; color:#b3bcb4; font-size:15px; }
+
+  .mk-foot{
+    border-top:1px solid var(--line); background:#f3f2ec; padding:22px 0 26px;
+    font-size:11px; color:#8b9498; line-height:1.7;
+  }
+  .mk-foot .inner{ width:min(980px, calc(100% - 40px)); margin:0 auto; display:flex; flex-wrap:wrap; gap:6px 22px; justify-content:space-between; }
+  .mk-foot b{ color:var(--ink-soft); font-weight:700; }
+  @media (max-width:520px){ .mk-foot .inner{ width:calc(100% - 30px); } }
+</style>
+</head>
+<body>
+
+<noscript>
+  <div style="padding:24px;font-size:14px;line-height:1.7;background:#fdf4e8;color:#7a5720">
+    이 화면은 링크를 브라우저 안에서 만들기 때문에 자바스크립트가 필요합니다. 브라우저 설정에서 자바스크립트를 켠 뒤 다시 열어 주세요.
+  </div>
+</noscript>
+
+<!-- ================= 잠금 화면 ================= -->
+<div class="lock-wrap" id="lockScreen">
+  <div class="lock-card">
+    <img class="lock-logo" src="assets/img/logo_horizontal.png" alt="아레테 성장연구소">
+    <p class="lock-kicker">ARETE PLATFORM</p>
+    <h1>교담자 확인서 링크 생성기</h1>
+    <p class="lock-sub">강사 전용 화면입니다.<br>접근 코드를 입력해 주세요.</p>
+
+    <form class="lock-form" id="lockForm" autocomplete="off">
+      <label class="sr" for="pin">접근 코드</label>
+      <input class="pin-input" type="password" id="pin" inputmode="numeric"
+             maxlength="8" placeholder="접근 코드" aria-describedby="pinErr" autocomplete="off">
+      <p class="err" id="pinErr" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="unlockBtn">열기</button>
+    </form>
+
+    <p class="lock-foot">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.6"/></svg>
+      이 화면은 외부에 공유하지 마세요. 코드는 남혜지 강사가 관리합니다.
+    </p>
+  </div>
+</div>
+
+<!-- ================= 생성기 ================= -->
+<div id="makerApp" hidden>
+
+  <header class="mk-head">
+    <div class="inner">
+      <img src="assets/img/logo_horizontal_white.png" alt="아레테 성장연구소">
+      <span class="sep" aria-hidden="true"></span>
+      <div class="titles">
+        <span class="kicker">ARETE PLATFORM</span>
+        <h1>교담자 확인서 링크 생성기</h1>
+      </div>
+      <button type="button" class="lock-btn" id="lockBtn">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9" rx="2.2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0" stroke="currentColor" stroke-width="1.7"/></svg>
+        잠그기
+      </button>
+    </div>
+  </header>
+
+  <main class="mk-main">
+    <div class="inner">
+      <p class="mk-lead">
+        <b>확정된 강의 정보</b>를 넣으면 담당자에게 보낼 확인서 주소가 만들어집니다.
+        입력값은 서버로 보내지 않고 이 브라우저 안에서만 링크로 조립됩니다.
+      </p>
+
+      <div class="mk-grid">
+        <!-- ------- 입력 ------- -->
+        <form class="card mk-card" id="makerForm" novalidate>
+          <h2>강의 정보</h2>
+          <p class="desc">필수 항목은 과정명과 노션 페이지입니다. 나머지는 비워도 링크가 만들어집니다.</p>
+
+          <div class="sec-head">
+            <span class="num">01</span>
+            <div><h3>누구에게 · 무엇을</h3><p>기관명과 과정명은 확인서 상단에 그대로 표시됩니다.</p></div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field col-2">
+              <label for="org">기관·회사명</label>
+              <input type="text" id="org" name="org" maxlength="80" autocomplete="off" placeholder="예: 한솔케미칼">
+            </div>
+            <div class="field col-2">
+              <label for="course">과정명 <span class="req">*</span></label>
+              <input type="text" id="course" name="course" maxlength="120" autocomplete="off" placeholder="예: 2026년 주니어 온보딩 — 업무 커뮤니케이션" aria-describedby="courseErr">
+              <p class="err" id="courseErr" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <span class="num">02</span>
+            <div><h3>언제 · 어디서</h3><p>강의장 정보는 담당자가 고칠 수 있으니 대략으로 넣어도 됩니다.</p></div>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="date">교육 날짜</label>
+              <input type="date" id="date" name="date">
+            </div>
+            <div class="field">
+              <label for="time">시간</label>
+              <input type="text" id="time" name="time" maxlength="40" autocomplete="off" placeholder="예: 09:00~12:00">
+            </div>
+            <div class="field col-2">
+              <label for="place">교육 장소</label>
+              <input type="text" id="place" name="place" maxlength="120" autocomplete="off" placeholder="예: 오크밸리 리조트 밸리빌리지 3층 미팅룸 4">
+            </div>
+            <div class="field col-2">
+              <label for="manager">담당자 성함</label>
+              <input type="text" id="manager" name="manager" maxlength="40" autocomplete="off" placeholder="예: 김민재 프로">
+              <p class="help">확인서 인사말의 호칭에 쓰입니다.</p>
+            </div>
+          </div>
+
+          <div class="sec-head">
+            <span class="num">03</span>
+            <div><h3>노션 강의 페이지</h3><p>‘강의 운영 DB’에서 해당 강의 페이지를 열고 주소를 통째로 붙여넣으세요. ID만 넣어도 됩니다.</p></div>
+          </div>
+
+          <div class="field">
+            <label for="pageId">노션 페이지 주소 또는 ID <span class="req">*</span></label>
+            <input type="text" id="pageId" name="pageId" maxlength="300" autocomplete="off"
+                   placeholder="https://app.notion.com/p/… 또는 4060e8b4-9207-813e-…" aria-describedby="pageIdErr">
+            <p class="err" id="pageIdErr" role="alert"></p>
+            <p class="pid-ok" id="pidOk" hidden>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12.6 4.2 4.2L19 7.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              페이지 ID 확인됨 <code id="pidValue"></code>
+            </p>
+            <p class="help">주소에 섞인 32자리 ID를 자동으로 뽑아 냅니다.</p>
+          </div>
+
+          <div class="mk-actions">
+            <button type="submit" class="btn btn-primary" id="makeBtn">
+              전용 링크 생성
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="btn btn-quiet" id="resetBtn" style="min-height:42px;font-size:13px">입력 비우기</button>
+            <p class="note">생성 후 입력을 고치면 링크도 바로 갱신됩니다.</p>
+          </div>
+        </form>
+
+        <!-- ------- 결과 ------- -->
+        <section class="card mk-card link-card" aria-labelledby="resultTitle">
+          <h2 id="resultTitle">만들어진 링크</h2>
+          <p class="desc" id="resultDesc">과정명과 노션 페이지를 넣고 ‘전용 링크 생성’을 눌러 주세요.</p>
+
+          <div class="link-empty" id="linkEmpty">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 1 0-5.7-5.7L11.5 6.3M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.3-1.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            아직 만든 링크가 없습니다.
+          </div>
+
+          <ol class="steps howto" id="howto">
+            <li><div><b>강의 정보 입력</b>확정된 과정명과 노션 강의 페이지 주소를 넣습니다.</div></li>
+            <li><div><b>링크 생성</b>‘전용 링크 생성’을 누르면 주소가 만들어집니다.</div></li>
+            <li><div><b>담당자에게 전달</b>‘링크 복사’로 카톡·메일에 붙여넣습니다.</div></li>
+          </ol>
+
+          <div class="link-box" id="linkBox" hidden>
+            <label class="sr" for="linkOut">만들어진 확인서 링크</label>
+            <textarea class="link-out" id="linkOut" readonly rows="4" spellcheck="false"></textarea>
+            <div class="link-btns">
+              <button type="button" class="btn btn-primary" id="copyBtn">링크 복사</button>
+              <button type="button" class="btn btn-ghost" id="openBtn">미리 열기</button>
+            </div>
+            <p class="base-note" id="baseNote"></p>
+            <dl class="summary" id="summary"></dl>
+          </div>
+        </section>
+      </div>
+
+      <!-- ------- 바로가기 ------- -->
+      <nav class="shortcuts" aria-label="다른 도구">
+        <h2>다른 도구</h2>
+        <div class="shortcut-grid">
+          <a class="shortcut" href="inquiry.html">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v11.5H9l-5 3.5V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 10h7M8.5 13h4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <span><b>교육 문의 접수</b><span>기관 담당자가 강의를 문의하는 페이지</span></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="shortcut" href="receipt.html">
+            <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5.5 3.5h13v17l-3-1.6-3.5 1.6-3.5-1.6-3 1.6v-17Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 8h6M9 11.5h6M9 15h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <span><b>영수증 입력</b><span>영수증 사진으로 업무비를 정리하는 페이지</span></span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="mk-foot">
+    <div class="inner">
+      <div><b>아레테 성장연구소</b> · 강사 전용 도구</div>
+      <div>이 화면에는 개인정보를 두지 않습니다. 링크는 브라우저에서만 만들어집니다.</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================================================
+     1. 접근 코드 (SHA-256 해시로만 비교 — 화면·소스에 평문 없음)
+     ============================================================ */
+  var PIN_HASH = "ef95137d311ea6a5c6093822440742af4c536c4ec0969039097ce63e5905b560";
+  var UNLOCK_KEY = "arete_confirm_maker_v1";
+  var MAX_TRIES = 5;
+  var COOLDOWN_SEC = 60;
+
+  /* ---- SHA-256 (외부 라이브러리 없이 UTF-8 문자열 → 16진수) ---- */
+  var SHA_K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+  ];
+
+  function utf8Bytes(str) {
+    if (window.TextEncoder) return new TextEncoder().encode(str);
+    var out = [], i, c;
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c < 0xd800 || c >= 0xe000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      else {
+        i++;
+        c = 0x10000 + (((c & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(str);
+    var len = bytes.length;
+    var total = (((len + 9) + 63) >> 6) << 6;
+    var buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[len] = 0x80;
+    var dv = new DataView(buf.buffer);
+    var bitsHi = Math.floor((len * 8) / 4294967296);
+    var bitsLo = (len * 8) >>> 0;
+    dv.setUint32(total - 8, bitsHi);
+    dv.setUint32(total - 4, bitsLo);
+
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var w = new Uint32Array(64);
+    var i, t, off;
+
+    for (off = 0; off < total; off += 64) {
+      for (i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        var ch = (e & f) ^ (~e & g);
+        t = (h + S1 + ch + SHA_K[i] + w[i]) >>> 0;
+        var S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t) >>> 0;
+        d = c; c = b; b = a; a = (t + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0;
+      H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0;
+      H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+
+    var hex = "";
+    for (i = 0; i < 8; i++) hex += ("00000000" + H[i].toString(16)).slice(-8);
+    return hex;
+  }
+
+  /* ============================================================
+     2. 잠금 화면 동작
+     ============================================================ */
+  var lockScreen = document.getElementById("lockScreen");
+  var app = document.getElementById("makerApp");
+  var lockForm = document.getElementById("lockForm");
+  var pinInput = document.getElementById("pin");
+  var pinErr = document.getElementById("pinErr");
+  var unlockBtn = document.getElementById("unlockBtn");
+
+  var tries = 0;
+  var cooldownUntil = 0;
+  var cooldownTimer = null;
+  var memoryUnlocked = false;
+
+  function pinError(msg) {
+    pinErr.textContent = msg || "";
+    pinErr.classList.toggle("on", !!msg);
+    pinInput.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+
+  function markUnlocked() {
+    try { sessionStorage.setItem(UNLOCK_KEY, "1"); } catch (e) { memoryUnlocked = true; }
+  }
+  function clearUnlocked() {
+    memoryUnlocked = false;
+    try { sessionStorage.removeItem(UNLOCK_KEY); } catch (e) {}
+  }
+  function isUnlocked() {
+    if (memoryUnlocked) return true;
+    try { return sessionStorage.getItem(UNLOCK_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function showApp() {
+    lockScreen.hidden = true;
+    app.hidden = false;
+    pinInput.value = "";
+    pinError("");
+    document.title = "교담자 확인서 링크 생성기 · 아레테 플랫폼";
+    var first = document.getElementById("org");
+    if (first) { try { first.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function showLock() {
+    app.hidden = true;
+    lockScreen.hidden = false;
+    document.title = "접근 코드 · 아레테 플랫폼";
+    setTimeout(function () { try { pinInput.focus(); } catch (e) {} }, 40);
+  }
+
+  function startCooldown() {
+    cooldownUntil = Date.now() + COOLDOWN_SEC * 1000;
+    pinInput.disabled = true;
+    unlockBtn.disabled = true;
+    clearInterval(cooldownTimer);
+    cooldownTick();
+    cooldownTimer = setInterval(cooldownTick, 250);
+  }
+
+  function cooldownTick() {
+    var left = Math.ceil((cooldownUntil - Date.now()) / 1000);
+    if (left <= 0) {
+      clearInterval(cooldownTimer);
+      cooldownTimer = null;
+      tries = 0;
+      pinInput.disabled = false;
+      unlockBtn.disabled = false;
+      pinError("");
+      try { pinInput.focus(); } catch (e) {}
+      return;
+    }
+    pinError("시도가 많아 잠시 잠겼습니다. " + left + "초 뒤에 다시 시도해 주세요.");
+  }
+
+  lockForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (Date.now() < cooldownUntil) return;
+    var value = pinInput.value.replace(/\s+/g, "");
+    if (!value) { pinError("접근 코드를 입력해 주세요."); pinInput.focus(); return; }
+
+    if (sha256Hex(value) === PIN_HASH) {
+      markUnlocked();
+      tries = 0;
+      showApp();
+      return;
+    }
+
+    tries++;
+    pinInput.value = "";
+    if (tries >= MAX_TRIES) startCooldown();
+    else pinError("접근 코드가 맞지 않습니다. (" + tries + "/" + MAX_TRIES + ")");
+    pinInput.focus();
+  });
+
+  document.getElementById("lockBtn").addEventListener("click", function () {
+    clearUnlocked();
+    if (cooldownTimer) { clearInterval(cooldownTimer); cooldownTimer = null; }
+    tries = 0; cooldownUntil = 0;
+    pinInput.disabled = false; unlockBtn.disabled = false;
+    showLock();
+  });
+
+  /* ============================================================
+     3. 링크 생성
+     ============================================================ */
+  var el = {
+    form: document.getElementById("makerForm"),
+    org: document.getElementById("org"),
+    course: document.getElementById("course"),
+    date: document.getElementById("date"),
+    time: document.getElementById("time"),
+    place: document.getElementById("place"),
+    manager: document.getElementById("manager"),
+    pageId: document.getElementById("pageId"),
+    pidOk: document.getElementById("pidOk"),
+    pidValue: document.getElementById("pidValue"),
+    linkBox: document.getElementById("linkBox"),
+    linkEmpty: document.getElementById("linkEmpty"),
+    linkOut: document.getElementById("linkOut"),
+    copyBtn: document.getElementById("copyBtn"),
+    openBtn: document.getElementById("openBtn"),
+    baseNote: document.getElementById("baseNote"),
+    summary: document.getElementById("summary"),
+    resultDesc: document.getElementById("resultDesc")
+  };
+
+  var currentUrl = "";
+  var generated = false;
+  var howto = document.getElementById("howto");
+
+  function setErr(input, msg) {
+    var target = document.getElementById(input.id + "Err");
+    input.setAttribute("aria-invalid", "true");
+    if (target) { target.textContent = msg; target.classList.add("on"); }
+  }
+  function clearErr(input) {
+    var target = document.getElementById(input.id + "Err");
+    input.removeAttribute("aria-invalid");
+    if (target) { target.textContent = ""; target.classList.remove("on"); }
+  }
+
+  function parsePageId(input) {
+    var s = String(input || "").trim();
+    if (!s) return "";
+    var m = s.match(/([0-9a-fA-F]{32})/);
+    if (m) {
+      var h = m[1].toLowerCase();
+      return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" +
+             h.slice(16, 20) + "-" + h.slice(20);
+    }
+    if (/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(s)) {
+      return s.toLowerCase();
+    }
+    return "";
+  }
+
+  function fmtDateKR(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return iso || "";
+    var p = iso.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    var days = ["일", "월", "화", "수", "목", "금", "토"];
+    return p[0] + ". " + p[1] + ". " + p[2] + ".(" + days[d.getUTCDay()] + ")";
+  }
+
+  /* 확인서 주소: 지금 위치 기준의 confirm.html (배포 주소·로컬 모두 대응) */
+  function confirmBase() {
+    var u = null;
+    try { u = new URL("confirm.html", window.location.href); } catch (e) { u = null; }
+    if (u && /^https?:$/i.test(u.protocol)) return u.href;
+    var fromConfig = (window.ARETE_CONFIG && window.ARETE_CONFIG.CONFIRM_BASE_URL) || "";
+    if (fromConfig) return fromConfig;
+    return u ? u.href : "";
+  }
+
+  function validate(showMessages) {
+    var course = el.course.value.trim();
+    var pid = parsePageId(el.pageId.value);
+    var ok = true;
+
+    if (showMessages) { clearErr(el.course); clearErr(el.pageId); }
+
+    if (!course || course.length < 2) {
+      ok = false;
+      if (showMessages) setErr(el.course, course ? "과정명을 2자 이상 입력해 주세요." : "과정명을 입력해 주세요.");
+    }
+    if (!pid) {
+      ok = false;
+      if (showMessages) {
+        setErr(el.pageId, el.pageId.value.trim()
+          ? "페이지 ID를 찾지 못했습니다. 주소를 통째로 붙여넣어 보세요."
+          : "노션 페이지 주소 또는 ID를 입력해 주세요.");
+      }
+    }
+
+    el.pidOk.hidden = !pid;
+    if (pid) el.pidValue.textContent = pid;
+
+    return { ok: ok, course: course, pid: pid };
+  }
+
+  function buildUrl(v) {
+    var base = confirmBase();
+    if (!base) return "";
+    var u;
+    try { u = new URL(base); } catch (e) { return ""; }
+    u.search = "";
+    u.hash = "";
+    u.searchParams.set("pageId", v.pid);
+    u.searchParams.set("course", v.course);
+    if (el.org.value.trim()) u.searchParams.set("org", el.org.value.trim());
+    if (el.date.value) u.searchParams.set("date", el.date.value);
+    if (el.time.value.trim()) u.searchParams.set("time", el.time.value.trim());
+    if (el.place.value.trim()) u.searchParams.set("place", el.place.value.trim());
+    if (el.manager.value.trim()) u.searchParams.set("manager", el.manager.value.trim());
+    return u.href;
+  }
+
+  function addRow(dt, dd) {
+    if (!dd) return;
+    var row = document.createElement("div");
+    row.className = "row";
+    var t = document.createElement("dt");
+    t.textContent = dt;
+    var d = document.createElement("dd");
+    d.textContent = dd;
+    row.appendChild(t);
+    row.appendChild(d);
+    el.summary.appendChild(row);
+  }
+
+  function render() {
+    if (!currentUrl) {
+      el.linkEmpty.hidden = false;
+      el.linkBox.hidden = true;
+      if (howto) howto.hidden = false;
+      el.resultDesc.textContent = "과정명과 노션 페이지를 넣고 ‘전용 링크 생성’을 눌러 주세요.";
+      return;
+    }
+    el.linkEmpty.hidden = true;
+    el.linkBox.hidden = false;
+    if (howto) howto.hidden = true;
+    el.linkOut.value = currentUrl;
+    el.resultDesc.textContent = "담당자에게 이 주소를 그대로 보내면 됩니다.";
+
+    el.summary.innerHTML = "";
+    addRow("과정", el.course.value.trim());
+    addRow("기관", el.org.value.trim());
+    addRow("일시", [el.date.value ? fmtDateKR(el.date.value) : "", el.time.value.trim()].filter(Boolean).join(" "));
+    addRow("장소", el.place.value.trim());
+    addRow("담당", el.manager.value.trim());
+    el.summary.hidden = !el.summary.children.length;
+
+    var base = confirmBase();
+    el.baseNote.innerHTML = "";
+    var b = document.createElement("b");
+    b.textContent = "연결되는 확인서 ";
+    el.baseNote.appendChild(b);
+    el.baseNote.appendChild(document.createTextNode(base));
+  }
+
+  el.form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = validate(true);
+    if (!v.ok) {
+      var bad = el.form.querySelector('[aria-invalid="true"]');
+      if (bad) {
+        bad.scrollIntoView({ behavior: "smooth", block: "center" });
+        try { bad.focus({ preventScroll: true }); } catch (err) { bad.focus(); }
+      }
+      return;
+    }
+    currentUrl = buildUrl(v);
+    generated = true;
+    render();
+    el.linkBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    toast("링크를 만들었습니다.");
+  });
+
+  [el.org, el.course, el.date, el.time, el.place, el.manager, el.pageId].forEach(function (input) {
+    input.addEventListener("input", function () {
+      clearErr(input);
+      if (input === el.pageId) {
+        var pid = parsePageId(input.value);
+        el.pidOk.hidden = !pid;
+        if (pid) el.pidValue.textContent = pid;
+      }
+      if (generated) {
+        var v = validate(false);
+        if (v.ok) { currentUrl = buildUrl(v); render(); }
+      }
+    });
+    input.addEventListener("change", function () {
+      if (!generated) return;
+      var v = validate(false);
+      if (v.ok) { currentUrl = buildUrl(v); render(); }
+    });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    el.form.reset();
+    clearErr(el.course);
+    clearErr(el.pageId);
+    el.pidOk.hidden = true;
+    el.pidValue.textContent = "";
+    currentUrl = "";
+    generated = false;
+    render();
+    toast("입력을 비웠습니다.");
+    try { el.org.focus(); } catch (e) {}
+  });
+
+  /* ---- 복사 ---- */
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; })
+        .catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  var copyLabel = el.copyBtn.textContent;
+  var copyTimer = null;
+
+  el.copyBtn.addEventListener("click", function () {
+    if (!currentUrl) return;
+    copyText(currentUrl).then(function (ok) {
+      if (ok) {
+        el.copyBtn.textContent = "복사됨";
+        el.copyBtn.dataset.copied = "true";
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () {
+          el.copyBtn.textContent = copyLabel;
+          delete el.copyBtn.dataset.copied;
+        }, 1800);
+        toast("링크를 복사했습니다.");
+      } else {
+        el.linkOut.focus();
+        el.linkOut.select();
+        toast("복사하지 못했습니다. 주소창에서 직접 복사해 주세요.", true);
+      }
+    });
+  });
+
+  el.openBtn.addEventListener("click", function () {
+    if (!currentUrl) return;
+    window.open(currentUrl, "_blank", "noopener");
+  });
+
+  /* ---- 토스트 ---- */
+  function toast(message, isError) {
+    var box = document.getElementById("areteToast");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "areteToast";
+      box.className = "toast";
+      box.setAttribute("role", "status");
+      box.setAttribute("aria-live", "polite");
+      document.body.appendChild(box);
+    }
+    box.textContent = message;
+    box.classList.toggle("toast-error", !!isError);
+    box.classList.add("on");
+    clearTimeout(box._t);
+    box._t = setTimeout(function () { box.classList.remove("on"); }, 2600);
+  }
+
+  /* ============================================================
+     4. 시작
+     ============================================================ */
+  if (isUnlocked()) showApp();
+  else showLock();
+})();
+</script>
+</body>
+</html>
