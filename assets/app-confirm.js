@@ -17,6 +17,7 @@
 
   var course = safeParam("course", 120);
   var org = safeParam("org", 80);
+  if (org === "팜함농") org = "팜한농"; /* 이미 발송된 링크의 오타 별칭 보정 */
   var dateRaw = safeParam("date", 80);
   var place = safeParam("place", 120);
   var time = safeParam("time", 40);
