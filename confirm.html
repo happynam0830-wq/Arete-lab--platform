@@ -41,6 +41,17 @@
     </div>
   </section>
 
+  <!-- ================= 불러오는 중 (짧은 링크 ?pageId=… 로 들어왔을 때) ================= -->
+  <section id="loadingPanel" hidden>
+    <div class="wrap">
+      <div class="card invalid-panel loading-panel" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <h1>강의 정보를 불러오고 있습니다</h1>
+        <p>잠시만 기다려 주세요.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ================= 강의 정보 + 확인서 ================= -->
   <div id="confirmRoot" hidden>
     <section class="lecture-hero">
@@ -50,7 +61,7 @@
           <span class="sep"></span>
           <span>Lecture Preparation</span>
         </div>
-        <p class="kicker">교담자 사전 확인 요청</p>
+        <p class="kicker">교육담당자 사전 확인 요청</p>
         <h1 id="lectureTitle">강의 준비 사전 확인</h1>
         <p class="org" id="lectureOrg"></p>
         <dl class="lecture-meta">
@@ -197,14 +208,32 @@
                 </div>
               </section>
 
-              <!-- 06 특이사항 -->
+              <!-- 06 교육 내용 및 진행 관련 요청 -->
               <section class="fieldset">
                 <div class="fieldset-head">
                   <span class="num">06</span>
-                  <div><h2>기타 특이사항</h2><p>출입 절차, 촬영 여부, 휴식 시간 등 미리 알려 주시면 좋은 내용입니다.</p></div>
+                  <div><h2>교육 내용 및 진행 관련 요청</h2><p>강사가 미리 안내드린 기본 내용을 확인하시고, 변경·추가로 요청하실 사항만 아래에 적어 주세요.</p></div>
+                </div>
+                <div class="plan-box" id="planBox" hidden>
+                  <div class="plan-head"><span class="plan-tag">기본 교육 내용 및 진행 안내</span></div>
+                  <div class="plan-body" id="planBody"></div>
                 </div>
                 <div class="field">
-                  <textarea id="memo" name="memo" maxlength="800" rows="4" placeholder="예: 09:00부터 입장 가능, 중간 15분 휴식, 교육 중 사진 촬영 예정"></textarea>
+                  <label for="extraRequest">추가 요청사항 (교육 내용 및 진행 관련)</label>
+                  <textarea id="extraRequest" name="extraRequest" maxlength="800" rows="3" placeholder="위 내용을 확인하신 뒤 변경·추가로 요청하실 사항이 있다면 자유롭게 적어 주세요."></textarea>
+                  <p class="help">선택 항목입니다. 따로 요청하실 내용이 없으면 비워 두셔도 됩니다.</p>
+                  <p class="char-msg"><span id="extraRequestCount">0</span> / 800자</p>
+                </div>
+              </section>
+
+              <!-- 07 특이사항 -->
+              <section class="fieldset">
+                <div class="fieldset-head">
+                  <span class="num">07</span>
+                  <div><h2>기타 특이사항</h2><p>출입 절차, 촬영 여부 등 현장 상황에서 미리 알려 주시면 좋은 내용을 적어 주세요. (교육 내용·진행 관련 요청은 위 06번에 적어 주세요)</p></div>
+                </div>
+                <div class="field">
+                  <textarea id="memo" name="memo" maxlength="800" rows="4" placeholder="예: 09:00부터 입장 가능, 교육 중 사진 촬영 예정, 주차 등록은 안내데스크에서"></textarea>
                   <p class="char-msg"><span id="memoCount">0</span> / 800자</p>
                 </div>
 

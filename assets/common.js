@@ -160,6 +160,29 @@
     });
   }
 
+  /* 읽기 전용 GET 요청 (Apps Script doGet 의 confirmInfo·confirmList 전용).
+     실패하면 reject — 부르는 쪽에서 fallback 처리합니다. */
+  function getJson(url, timeoutMs) {
+    if (!url) return Promise.reject(new Error("주소가 비어 있습니다."));
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, timeoutMs || 8000);
+    return fetch(url, {
+      method: "GET",
+      redirect: "follow",
+      cache: "no-store",
+      signal: controller.signal
+    }).then(function (res) {
+      clearTimeout(timer);
+      return res.text().then(function (text) {
+        try { return JSON.parse(text); }
+        catch (e) { throw new Error("서버 응답을 읽지 못했습니다."); }
+      });
+    }).catch(function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
   function setError(input, message) {
     if (!input) return;
     var target = document.getElementById(input.id + "Err");
@@ -195,7 +218,7 @@
     isDemo: function () { return demo; },
     $: $, $$: $$, toast: toast, copyText: copyText, flashButton: flashButton,
     digits: digits, isPhone: isPhone, isEmail: isEmail, todayISO: todayISO, nowKST: nowKST,
-    fmtDateKR: fmtDateKR, hoursBetween: hoursBetween, parsePageId: parsePageId, post: post,
+    fmtDateKR: fmtDateKR, hoursBetween: hoursBetween, parsePageId: parsePageId, post: post, getJson: getJson,
     setError: setError, clearError: clearError, focusFirstInvalid: focusFirstInvalid
   };
 })();

@@ -371,7 +371,7 @@ input[aria-invalid="true"]:focus,textarea[aria-invalid="true"]:focus{
 .done-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
 
 /* ============================================================
-   교담자 확인요청서 (confirm.html)
+   교육담당자 확인요청서 (confirm.html)
    ============================================================ */
 .confirm-head .inner{ min-height:60px; }
 .confirm-head .head-note{
@@ -424,6 +424,25 @@ input[aria-invalid="true"]:focus,textarea[aria-invalid="true"]:focus{
 .invalid-panel{ max-width:560px; margin:80px auto; text-align:center; padding:44px 34px; }
 .invalid-panel h1{ font-size:22px; }
 .invalid-panel p{ font-size:13.5px; color:var(--muted); line-height:1.75; }
+
+.loading-panel .spinner{
+  display:inline-block; width:26px; height:26px; margin:0 auto 14px; border-radius:50%;
+  border:3px solid var(--line-strong); border-top-color:var(--green); animation:arete-spin .8s linear infinite;
+}
+@keyframes arete-spin{ to{ transform:rotate(360deg); } }
+
+/* 기본 교육 내용 및 진행 안내 (읽기 전용 상자) */
+.plan-box{
+  background:#f6f8f5; border:1px solid var(--line); border-radius:12px;
+  padding:15px 16px; margin:0 0 14px;
+}
+.plan-box[hidden]{ display:none; }
+.plan-head{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.plan-tag{
+  font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--green-deep);
+  background:var(--green-tint); border:1px solid #d5e3da; border-radius:999px; padding:3px 9px;
+}
+.plan-body{ font-size:13.5px; line-height:1.75; color:var(--ink-soft); white-space:pre-line; word-break:keep-all; overflow-wrap:anywhere; }
 
 /* ============================================================
    강사 포털 (portal.html)

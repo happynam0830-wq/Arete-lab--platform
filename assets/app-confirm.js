@@ -1,7 +1,11 @@
-/* 교담자 사전 확인요청서 동작
-   ★ 보안 원칙: 이 페이지는 노션을 읽지 않습니다.
-     - 서버에서 받아오는 것은 아무것도 없고, 아래 URL 파라미터만 화면에 표시합니다.
-     - 제출할 때만 단방향(쓰기)으로 Apps Script에 보냅니다. */
+/* 교육담당자 사전 확인요청서 동작
+   ★ 보안 원칙
+     - 화면에 쓰는 값은 ① 링크 파라미터 ② 이 pageId 하나에 대해 서버가 골라 준
+       공개 필드(org, course, date, time, place, manager, plan) 뿐입니다.
+     - 서버(Apps Script action=confirmInfo)가 노션 '강의 운영 DB' 소속 여부를 확인하고
+       공개 필드만 돌려줍니다. 강사료·연락처·메모·다른 강의는 내려오지 않습니다.
+     - 서버가 아직 새 버전이 아니거나 실패하면 링크 파라미터 값 그대로 보여 줍니다(fallback).
+     - 제출은 기존처럼 단방향(쓰기) POST 로 그 페이지 본문에만 기록됩니다. */
 (function () {
   "use strict";
   var A = window.ARETE;
@@ -15,28 +19,47 @@
     return v.slice(0, max || 120);
   }
 
-  var course = safeParam("course", 120);
-  var org = safeParam("org", 80);
-  if (org === "팜함농") org = "팜한농"; /* 이미 발송된 링크의 오타 별칭 보정 */
-  var dateRaw = safeParam("date", 80);
-  var place = safeParam("place", 120);
-  var time = safeParam("time", 40);
-  var manager = safeParam("manager", 40);
+  /* 이미 발송된 링크의 오타 별칭 보정 (팜함농 → 팜한농) */
+  function fixOrg(v) {
+    var s = String(v == null ? "" : v).trim();
+    if (s === "팜함농") s = "팜한농";
+    return s;
+  }
+
+  /* 화면에 보여 줄 값 — 링크 파라미터로 먼저 채우고, 서버 응답이 오면 최신 값으로 바꿉니다. */
+  var state = {
+    course: safeParam("course", 120),
+    org: fixOrg(safeParam("org", 80)),
+    dateRaw: safeParam("date", 80),
+    place: safeParam("place", 120),
+    time: safeParam("time", 40),
+    manager: safeParam("manager", 40),
+    plan: safeParam("plan", 800)
+  };
   var pageId = A.parsePageId(safeParam("pageId", 80));
 
   var root = $("#confirmRoot");
   var invalid = $("#invalidPanel");
+  var loading = $("#loadingPanel");
   var demoStrip = $("#demoStrip");
 
-  /* ---------- 링크 유효성 ---------- */
-  if (!course || !pageId) {
+  function showInvalid() {
+    root.hidden = true;
+    if (loading) loading.hidden = true;
     invalid.hidden = false;
     document.title = "링크 확인 필요 | 아레테 성장연구소";
+  }
+
+  function showLoading() {
+    invalid.hidden = true;
+    root.hidden = true;
+    if (loading) loading.hidden = false;
+  }
+
+  if (!pageId) {
+    showInvalid();
     return;
   }
-  root.hidden = false;
-
-  if (A.isDemo()) demoStrip.classList.add("on");
 
   /* ---------- 상단 강의 정보 표시 ---------- */
   function text(id, value, fallback) {
@@ -44,33 +67,116 @@
     if (el) el.textContent = value || fallback || "-";
   }
 
-  var dateText = dateRaw;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateRaw)) {
-    dateText = A.fmtDateKR(dateRaw) + (time ? " " + time : "");
-  } else if (dateRaw) {
-    dateText = dateRaw + (time ? " " + time : "");
-  } else if (time) {
-    dateText = time;
+  function formatWhen(dateRaw, time) {
+    var d = String(dateRaw || "").trim();
+    var t = String(time || "").trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      return A.fmtDateKR(d) + (t ? " " + t : "");
+    }
+    var range = /^(\d{4}-\d{2}-\d{2})\s*~\s*(\d{4}-\d{2}-\d{2})$/.exec(d);
+    if (range) {
+      return A.fmtDateKR(range[1]) + " ~ " + A.fmtDateKR(range[2]) + (t ? " " + t : "");
+    }
+    if (d) return d + (t ? " " + t : "");
+    return t;
   }
 
-  document.title = (course ? course + " · " : "") + "강의 준비 사전 확인 | 아레테 성장연구소";
-  text("lectureTitle", course);
-  text("metaManager", manager, "-");
-  text("metaDate", dateText, "강사가 별도 안내드립니다");
-  text("metaPlace", place, "강사가 별도 안내드립니다");
-  text("introCourse", course);
+  function dateText() {
+    return formatWhen(state.dateRaw, state.time);
+  }
 
-  var orgEl = $("#lectureOrg");
-  if (org) {
-    orgEl.textContent = org;
+  function render() {
+    var course = state.course;
+    document.title = (course ? course + " · " : "") + "강의 준비 사전 확인 | 아레테 성장연구소";
+    text("lectureTitle", course, "강의 준비 사전 확인");
+    text("metaManager", state.manager, "-");
+    text("metaDate", dateText(), "강사가 별도 안내드립니다");
+    text("metaPlace", state.place, "강사가 별도 안내드립니다");
+    text("introCourse", course, "해당 과정");
+
+    var orgEl = $("#lectureOrg");
+    if (orgEl) {
+      if (state.org) { orgEl.textContent = state.org; orgEl.hidden = false; }
+      else { orgEl.textContent = ""; orgEl.hidden = true; }
+    }
+    text("introOrg", state.org, "귀 기관");
+
+    /* 기본 교육 내용 및 진행 안내 (읽기 전용) — 값이 없으면 상자만 숨김 */
+    var planBox = $("#planBox");
+    var planBody = $("#planBody");
+    if (planBox && planBody) {
+      var plan = String(state.plan || "").trim();
+      planBody.textContent = plan;
+      planBox.hidden = !plan;
+    }
+
+    invalid.hidden = true;
+    if (loading) loading.hidden = true;
+    root.hidden = false;
+  }
+
+  /* ---------- 노션 실시간 조회 (공개 필드만) ---------- */
+  function strOr(v, max) {
+    return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+  }
+  /* 노션 칸이 비어 있으면 링크에 있던 값을 그대로 둡니다. */
+  function prefer(fresh, current, max) {
+    var f = strOr(fresh, max);
+    return f ? f : current;
+  }
+
+  function applyInfo(info) {
+    state.course = prefer(info.course, state.course, 120);
+    state.org = fixOrg(prefer(info.org, state.org, 80));
+    state.dateRaw = prefer(info.date, state.dateRaw, 80);
+    state.time = prefer(info.time, state.time, 40);
+    state.place = prefer(info.place, state.place, 120);
+    state.manager = prefer(info.manager, state.manager, 40);
+    state.plan = prefer(info.plan, state.plan, 800);
+  }
+
+  var refreshSeq = 0;
+  function refreshFromNotion(required) {
+    var base = (A.config && A.config.SCRIPT_URL) || "";
+    if (!base) { if (required) showInvalid(); return; }
+    if (required) showLoading();
+    var url = base + (base.indexOf("?") >= 0 ? "&" : "?") +
+      "action=confirmInfo&pageId=" + encodeURIComponent(pageId) +
+      "&_=" + Date.now();
+    var seq = ++refreshSeq;
+    A.getJson(url, 8000).then(function (data) {
+      if (seq !== refreshSeq) return;
+      if (!data || data.ok !== true || !data.info) {
+        /* 아직 새 버전이 아니거나(not_found) 페이지를 찾지 못한 경우 */
+        if (required) showInvalid();
+        return;
+      }
+      applyInfo(data.info);
+      render();
+    }).catch(function () {
+      if (seq !== refreshSeq) return;
+      if (required) showInvalid();
+    });
+  }
+
+  if (A.isDemo()) {
+    if (!state.course) { showInvalid(); return; }
+    demoStrip.classList.add("on");
+    render();
+  } else if (state.course) {
+    render();                  /* 링크 파라미터 값으로 즉시 표시 (기다리지 않음) */
+    refreshFromNotion(false);  /* 노션 최신 값이 오면 조용히 갱신, 실패하면 그대로 둠 */
   } else {
-    orgEl.hidden = true;
+    refreshFromNotion(true);   /* 짧은 링크(?pageId=…) — 서버 응답을 기다림 */
   }
-  text("introOrg", org, "귀 기관");
 
   /* ---------- 글자 수 ---------- */
   var memo = $("#memo");
   memo.addEventListener("input", function () { $("#memoCount").textContent = memo.value.length; });
+  var extraRequest = $("#extraRequest");
+  if (extraRequest && $("#extraRequestCount")) {
+    extraRequest.addEventListener("input", function () { $("#extraRequestCount").textContent = extraRequest.value.length; });
+  }
 
   /* ---------- 오류 지우기 ---------- */
   ["address", "onsiteName", "onsitePhone", "consent"].forEach(function (id) {
@@ -117,10 +223,10 @@
       source: "confirm.html",
       submittedAt: new Date().toISOString(),
       pageId: pageId,
-      course: course,
-      org: org,
-      date: dateText,
-      place: place,
+      course: state.course,
+      org: state.org,
+      date: dateText(),
+      place: state.place,
       address: address.value.trim(),
       room: $("#room").value.trim(),
       parking: radioValue("parking"),
@@ -133,6 +239,7 @@
       layoutNote: $("#layoutNote").value.trim(),
       onsiteName: name.value.trim(),
       onsitePhone: phone.value.trim(),
+      extraRequest: extraRequest ? extraRequest.value.trim() : "",
       memo: memo.value.trim(),
       consent: true
     };
@@ -171,6 +278,7 @@
       ["운영 물품", supply.length ? supply.join(", ") : "선택 없음"],
       ["좌석 배치", p.layout + (p.layoutNote ? " · " + p.layoutNote : "")],
       ["현장 담당자", p.onsiteName + " · " + p.onsitePhone],
+      ["추가 요청사항", p.extraRequest || "-"],
       ["특이사항", p.memo || "-"]
     ];
     $("#doneSummary").innerHTML = rows.map(function (r) {
